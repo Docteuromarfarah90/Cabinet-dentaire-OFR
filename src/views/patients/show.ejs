@@ -13,6 +13,7 @@
       <a class="btn" href="/patients/<%= patient.id %>/ordonnances/nouveau">Ordonnance</a>
       <a class="btn" href="/patients/<%= patient.id %>/factures/nouveau">Facture</a>
       <a class="btn" href="/patients/<%= patient.id %>/radiologie/nouveau">Radio</a>
+      <a class="btn" href="#photos-buccales">Photos buccales</a>
     </div>
   </div>
   <% if (patient.allergies) { %>
@@ -94,5 +95,16 @@
       <% }) %>
     </ul>
   </article>
+</section>
+<section class="card" id="photos-buccales">
+  <div class="card-head">
+    <h2>Photos buccales</h2>
+    <a class="btn" href="/photos?patient_id=<%= patient.id %>">Voir dans la galerie</a>
+  </div>
+  <details class="photo-upload-details" <%= photos.length ? '' : 'open' %>>
+    <summary class="btn">Ajouter une photo buccale</summary>
+    <%- include('../partials/photo-upload', { photoFormAction: '/patients/' + patient.id + '/photos', photoFormPatientId: patient.id, photoPatients: [], photoReturnTo: 'patient' }) %>
+  </details>
+  <%- include('../partials/photo-grid', { photos, PHOTO_CATEGORIES, PHOTO_STAGES, photoShowPatient: false, photoReturnTo: 'patient' }) %>
 </section>
 <%- include('../partials/footer') %>

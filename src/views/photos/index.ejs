@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2>Photos buccales</h2>
+      <p class="muted">Photos cliniques intra-orales et extra-orales de tous les patients, classées par date.</p>
+    </div>
+    <span class="muted"><%= photos.length %> photo<%= photos.length > 1 ? 's' : '' %></span>
+  </div>
+  <form class="form-grid photo-filters" method="get" action="/photos">
+    <label>Patient
+      <select name="patient_id">
+        <option value="">Tous les patients</option>
+        <% patients.forEach(function(p) { %>
+          <option value="<%= p.id %>" <%= String(filters.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.last_name %> <%= p.first_name %> (<%= p.file_number %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Vue / catégorie
+      <select name="category">
+        <option value="">Toutes les vues</option>
+        <% Object.keys(PHOTO_CATEGORIES).forEach(function(key) { %>
+          <option value="<%= key %>" <%= filters.category === key ? 'selected' : '' %>><%= PHOTO_CATEGORIES[key] %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Étape
+      <select name="stage">
+        <option value="">Toutes les étapes</option>
+        <% Object.keys(PHOTO_STAGES).forEach(function(key) { %>
+          <option value="<%= key %>" <%= filters.stage === key ? 'selected' : '' %>><%= PHOTO_STAGES[key] %></option>
+        <% }) %>
+      </select>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Filtrer</button>
+      <a class="btn" href="/photos">Réinitialiser</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Ajouter une photo buccale</h2>
+  <% if (!patients.length) { %>
+    <p class="muted">Créez d’abord un patient pour ajouter des photos. <a href="/patients/nouveau">Nouveau patient</a></p>
+  <% } else { %>
+    <%- include('../partials/photo-upload', { photoFormAction: '/photos', photoFormPatientId: null, photoPatients: patients, photoReturnTo: null }) %>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>Galerie</h2>
+  <%- include('../partials/photo-grid', { photos, PHOTO_CATEGORIES, PHOTO_STAGES, photoShowPatient: true, photoReturnTo: null }) %>
+</section>
+<%- include('../partials/footer') %>

@@ -90,6 +90,7 @@ async function createApp() {
   app.use(require('./routes/care'));
   app.use(require('./routes/treatments'));
   app.use(require('./routes/radiology'));
+  app.use(require('./routes/photos'));
   app.use(require('./routes/prescriptions'));
   app.use(require('./routes/invoices'));
   app.use(require('./routes/stats'));

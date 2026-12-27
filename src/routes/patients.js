@@ -108,6 +108,9 @@ router.get('/patients/:id', async (req, res) => {
        WHERE d.patient_id = ? ORDER BY d.diagnosed_at DESC`).all(patient.id);
   const plans = await getDb().prepare('SELECT * FROM treatment_plans WHERE patient_id = ? ORDER BY created_at DESC').all(patient.id);
   const radiographs = await getDb().prepare('SELECT id, patient_id, type, taken_at, teeth, notes FROM radiographs WHERE patient_id = ? ORDER BY taken_at DESC, id DESC').all(patient.id);
+  const photos = await getDb().prepare('SELECT id, patient_id, category, stage, taken_at, teeth, notes, mime_type, original_name, size_bytes, created_at FROM clinical_photos WHERE patient_id = ? ORDER BY taken_at DESC, id DESC').all(patient.id);
+  const { PHOTO_CATEGORIES, PHOTO_STAGES } = require('./photos');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Djibouti', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const prescriptions = await getDb().prepare('SELECT * FROM prescriptions WHERE patient_id = ? ORDER BY prescribed_at DESC').all(patient.id);
   const invoices = await getDb().prepare('SELECT * FROM invoices WHERE patient_id = ? ORDER BY issue_date DESC').all(patient.id);
   const appointments = await getDb().prepare('SELECT * FROM appointments WHERE patient_id = ? AND deleted_at IS NULL ORDER BY start_at DESC LIMIT 20').all(patient.id);
@@ -117,6 +120,10 @@ router.get('/patients/:id', async (req, res) => {
     diagnoses,
     plans,
     radiographs,
+    photos,
+    PHOTO_CATEGORIES,
+    PHOTO_STAGES,
+    today,
     prescriptions,
     invoices,
     appointments

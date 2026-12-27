@@ -339,3 +339,22 @@ CREATE TABLE IF NOT EXISTS outbound_log (
   error TEXT,
   created_at TEXT NOT NULL
 );
+
+-- Photos buccales cliniques (images stockées en BLOB dans la base, jamais sur le disque éphémère)
+CREATE TABLE IF NOT EXISTS clinical_photos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  category TEXT NOT NULL,
+  stage TEXT NOT NULL DEFAULT 'avant',
+  taken_at TEXT NOT NULL,
+  teeth TEXT,
+  notes TEXT,
+  mime_type TEXT NOT NULL,
+  original_name TEXT,
+  size_bytes INTEGER NOT NULL,
+  image_data BLOB NOT NULL,
+  created_by INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_clinical_photos_patient ON clinical_photos (patient_id, taken_at);

@@ -1,0 +1,38 @@
+<%# Formulaire d'ajout d'une photo buccale. Paramètres : photoFormAction, photoFormPatientId (ou null), photoPatients, photoReturnTo %>
+<form class="form-grid photo-upload" method="post" action="<%= photoFormAction %>" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (photoReturnTo) { %><input type="hidden" name="return_to" value="<%= photoReturnTo %>"><% } %>
+  <% if (photoFormPatientId) { %>
+    <input type="hidden" name="patient_id" value="<%= photoFormPatientId %>">
+  <% } else { %>
+    <label class="full">Patient
+      <select name="patient_id" required>
+        <option value="">— Choisir un patient —</option>
+        <% photoPatients.forEach(function(p) { %>
+          <option value="<%= p.id %>" <%= String(filters.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.last_name %> <%= p.first_name %> (<%= p.file_number %>)</option>
+        <% }) %>
+      </select>
+    </label>
+  <% } %>
+  <label class="full">Photo (appareil photo ou photothèque)
+    <input type="file" name="image" accept="image/*" required>
+  </label>
+  <label>Vue / catégorie
+    <select name="category">
+      <% Object.keys(PHOTO_CATEGORIES).forEach(function(key) { %>
+        <option value="<%= key %>"><%= PHOTO_CATEGORIES[key] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Étape
+    <select name="stage">
+      <% Object.keys(PHOTO_STAGES).forEach(function(key) { %>
+        <option value="<%= key %>"><%= PHOTO_STAGES[key] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Date <input type="date" name="taken_at" value="<%= today %>"></label>
+  <label>Dents FDI <input name="teeth" placeholder="11, 21" inputmode="numeric"></label>
+  <label class="full">Notes <textarea name="notes" rows="2" placeholder="Observations…"></textarea></label>
+  <div class="full"><button class="btn btn-primary" type="submit">Ajouter la photo</button></div>
+</form>

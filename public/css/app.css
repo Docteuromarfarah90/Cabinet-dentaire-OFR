@@ -143,3 +143,25 @@ textarea { min-height: 80px; }
   .sidebar, .topbar, .btn, .menu-toggle { display: none !important; }
   .app-shell, .content { display: block; padding: 0; }
 }
+
+/* Photos buccales */
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.9rem; margin-top: 0.6rem; }
+.photo-card { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.photo-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #eef3f5; }
+.photo-card figcaption { padding: 0.6rem; display: grid; gap: 0.35rem; font-size: 0.9rem; }
+.photo-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.badge { display: inline-block; border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.78rem; background: #e6eef1; color: #234; }
+.badge-category { background: #dcebf3; color: #1f4f68; }
+.badge-stage-avant { background: #fbe8c8; color: #7a4b00; }
+.badge-stage-pendant { background: #e3ddf5; color: #4a3680; }
+.badge-stage-apres { background: #d6efe3; color: #1d6a48; }
+.photo-notes { margin: 0; white-space: pre-wrap; }
+.photo-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+.photo-actions form { margin: 0; }
+.btn-danger { color: #a3261a; border-color: #e3b3ad; }
+.photo-upload { margin-top: 0.4rem; }
+.photo-filters { margin-top: 0.6rem; }
+.small { font-size: 0.8rem; }
+@media (max-width: 600px) {
+  .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+}

@@ -1,0 +1,34 @@
+<%# Grille de photos buccales. Paramètres : photos, PHOTO_CATEGORIES, PHOTO_STAGES, photoShowPatient, photoReturnTo %>
+<% if (!photos.length) { %>
+  <p class="muted">Aucune photo buccale pour le moment.</p>
+<% } else { %>
+  <div class="photo-grid">
+    <% photos.forEach(function(ph) { %>
+      <figure class="photo-card">
+        <a href="/photos/<%= ph.id %>/image" target="_blank" rel="noopener" title="Ouvrir en taille réelle">
+          <img src="/photos/<%= ph.id %>/image" alt="Photo buccale <%= PHOTO_CATEGORIES[ph.category] || ph.category %>" loading="lazy">
+        </a>
+        <figcaption>
+          <div class="photo-badges">
+            <span class="badge badge-category"><%= PHOTO_CATEGORIES[ph.category] || ph.category %></span>
+            <span class="badge badge-stage badge-stage-<%= ph.stage %>"><%= PHOTO_STAGES[ph.stage] || ph.stage %></span>
+          </div>
+          <% if (photoShowPatient) { %>
+            <div><a href="/patients/<%= ph.patient_id %>#photos-buccales"><strong><%= ph.last_name %> <%= ph.first_name %></strong></a> <span class="muted"><%= ph.file_number %></span></div>
+          <% } %>
+          <div class="muted"><%= formatDay(ph.taken_at) %><% if (ph.teeth) { %> · Dents <%= ph.teeth %><% } %></div>
+          <% if (ph.notes) { %><p class="photo-notes"><%= ph.notes %></p><% } %>
+          <% if (/heic|heif/i.test(ph.mime_type || '')) { %><p class="muted small">Format HEIC : <a href="/photos/<%= ph.id %>/image" target="_blank" rel="noopener">ouvrir la photo</a></p><% } %>
+          <div class="photo-actions">
+            <a class="btn btn-small" href="/photos/<%= ph.id %>/image" target="_blank" rel="noopener">Agrandir</a>
+            <form method="post" action="/photos/<%= ph.id %>/supprimer" onsubmit="return confirm('Supprimer cette photo buccale ?');">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <% if (photoReturnTo) { %><input type="hidden" name="return_to" value="<%= photoReturnTo %>"><% } %>
+              <button class="btn btn-small btn-danger" type="submit">Supprimer</button>
+            </form>
+          </div>
+        </figcaption>
+      </figure>
+    <% }) %>
+  </div>
+<% } %>
