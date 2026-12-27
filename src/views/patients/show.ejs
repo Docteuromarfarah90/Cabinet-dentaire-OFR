@@ -96,6 +96,23 @@
     </ul>
   </article>
 </section>
+<section class="card" id="schema-dentaire-3d">
+  <div class="card-head">
+    <h2>Schéma dentaire 3D (FDI)</h2>
+    <a class="btn btn-primary" href="/radiologie?patient_id=<%= patient.id %>#schema-3d-fdi">Ouvrir dans Radiologie / Schéma 3D FDI</a>
+  </div>
+  <% if (!toothRecords.length) { %>
+    <p class="muted">Aucune dent annotée pour le moment. Ouvrez le schéma 3D pour noter l’état des dents 11 à 48.</p>
+  <% } else { %>
+    <p><%= toothRecords.length %> dent<%= toothRecords.length > 1 ? 's' : '' %> annotée<%= toothRecords.length > 1 ? 's' : '' %> :</p>
+    <ul class="plain-list tooth-summary">
+      <% toothRecords.forEach(function(t) { %>
+        <li><span class="legend-swatch" style="background:<%= (TOOTH_STATUSES[t.status] || {}).color || '#f4efe6' %>"></span> <strong>Dent <%= t.tooth_number %></strong> · <%= (TOOTH_STATUSES[t.status] || {}).label || t.status %><% if (t.note) { %> — <%= t.note %><% } %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+  <p class="muted small"><a href="/odontogramme?patient_id=<%= patient.id %>">Ouvrir le schéma 3D FDI en plein écran</a></p>
+</section>
 <section class="card" id="photos-buccales">
   <div class="card-head">
     <h2>Photos buccales</h2>

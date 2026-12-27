@@ -1,0 +1,142 @@
+<%# Schéma 3D FDI — paramètres : patients, patient, records, history, TOOTH_STATUSES, TOOTH_NAMES, FDI_TEETH, odontogramBase %>
+<section class="card odontogram-card" id="schema-3d-fdi">
+  <div class="card-head">
+    <div>
+      <h2>Schéma 3D FDI — Dents 11 à 48</h2>
+      <p class="muted">Bouche 3D interactive : faites glisser pour tourner, touchez une dent pour noter son état et une observation clinique.</p>
+    </div>
+    <% if (patient) { %>
+      <a class="btn" href="/patients/<%= patient.id %>">Fiche de <%= patient.last_name %> <%= patient.first_name %></a>
+    <% } %>
+  </div>
+
+  <% if (!patients.length) { %>
+    <p class="muted">Aucun patient enregistré. <a href="/patients/nouveau">Créer un patient</a> pour utiliser le schéma dentaire.</p>
+  <% } else { %>
+    <form class="odontogram-patient" method="get" action="<%= odontogramBase %>">
+      <label>Patient
+        <select name="patient_id" onchange="this.form.submit()">
+          <% patients.forEach(function(p) { %>
+            <option value="<%= p.id %>" <%= patient && p.id === patient.id ? 'selected' : '' %>><%= p.last_name %> <%= p.first_name %> (<%= p.file_number %>)</option>
+          <% }) %>
+        </select>
+      </label>
+      <noscript><button class="btn" type="submit">Afficher</button></noscript>
+      <% if (patient) { %><span class="muted">Dossier <%= patient.file_number %> · <%= records.length %> dent<%= records.length > 1 ? 's' : '' %> annotée<%= records.length > 1 ? 's' : '' %></span><% } %>
+    </form>
+
+    <div class="odontogram-toolbar" role="toolbar" aria-label="Commandes du schéma dentaire">
+      <div class="odontogram-modes">
+        <button type="button" class="btn btn-primary" data-od-mode="3d" aria-pressed="true">Vue 3D interactive</button>
+        <button type="button" class="btn" data-od-mode="2d" aria-pressed="false">Affiche 2D FDI imprimable</button>
+      </div>
+      <div class="odontogram-presets" data-od-3d-only>
+        <button type="button" class="btn btn-small" data-od-preset="face">Vue face</button>
+        <button type="button" class="btn btn-small" data-od-preset="sup">Arcade supérieure</button>
+        <button type="button" class="btn btn-small" data-od-preset="inf">Arcade inférieure</button>
+        <button type="button" class="btn btn-small" data-od-preset="droite">Côté droit</button>
+        <button type="button" class="btn btn-small" data-od-preset="gauche">Côté gauche</button>
+        <button type="button" class="btn btn-small" data-od-zoom="in" aria-label="Zoom avant">＋</button>
+        <button type="button" class="btn btn-small" data-od-zoom="out" aria-label="Zoom arrière">－</button>
+        <button type="button" class="btn btn-small" data-od-preset="reset">Réinitialiser</button>
+      </div>
+      <button type="button" class="btn" data-od-print>Imprimer l'affiche FDI</button>
+    </div>
+
+    <div class="odontogram-layout">
+      <div class="odontogram-stage">
+        <div class="odontogram-3d" data-od-view="3d">
+          <canvas class="odontogram-canvas" aria-label="Bouche 3D avec numérotation FDI 11 à 48"></canvas>
+          <p class="muted small odontogram-hint">Glissez avec le doigt ou la souris pour faire tourner la bouche en 3D · Touchez une dent pour l’annoter · « Côté droit » = côté droit du patient</p>
+        </div>
+        <div class="odontogram-2d" data-od-view="2d" hidden>
+          <div class="fdi-poster">
+            <div class="fdi-poster-head">
+              <strong><%= settings.practitioner_name %></strong>
+              <span>Schéma dentaire FDI<% if (patient) { %> — <%= patient.last_name %> <%= patient.first_name %> (<%= patient.file_number %>)<% } %></span>
+              <span class="muted">Imprimé le <%= formatDay(new Date().toISOString()) %></span>
+            </div>
+            <% const QUADRANTS = [
+              { q: 1, label: 'Q1 — Supérieure droite', teeth: [18,17,16,15,14,13,12,11] },
+              { q: 2, label: 'Q2 — Supérieure gauche', teeth: [21,22,23,24,25,26,27,28] },
+              { q: 4, label: 'Q4 — Inférieure droite', teeth: [48,47,46,45,44,43,42,41] },
+              { q: 3, label: 'Q3 — Inférieure gauche', teeth: [38,37,36,35,34,33,32,31] },
+            ]; %>
+            <div class="fdi-chart">
+              <% QUADRANTS.forEach(function(qd) { %>
+                <div class="fdi-quadrant fdi-q<%= qd.q %>">
+                  <div class="fdi-quadrant-label"><%= qd.label %></div>
+                  <div class="fdi-teeth">
+                    <% qd.teeth.forEach(function(n) { %>
+                      <button type="button" class="fdi-tooth" data-tooth="<%= n %>" data-status="saine" title="Dent <%= n %> — <%= TOOTH_NAMES[n] %>">
+                        <span class="fdi-tooth-shape fdi-shape-<%= n % 10 %>"></span>
+                        <span class="fdi-tooth-num"><%= n %></span>
+                        <span class="fdi-tooth-note"></span>
+                      </button>
+                    <% }) %>
+                  </div>
+                </div>
+              <% }) %>
+              <div class="fdi-axis-v" aria-hidden="true"></div>
+              <div class="fdi-axis-h" aria-hidden="true"></div>
+            </div>
+            <p class="fdi-poster-sides muted small">Côté droit du patient à gauche de l’affiche · côté gauche du patient à droite</p>
+            <div class="fdi-notes-table">
+              <h3>Dents annotées</h3>
+              <table>
+                <thead><tr><th>Dent</th><th>Nom</th><th>État</th><th>Note clinique</th></tr></thead>
+                <tbody data-od-notes-body></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="odontogram-legend" aria-label="Légende des couleurs">
+          <% Object.keys(TOOTH_STATUSES).forEach(function(key) { %>
+            <span class="legend-item"><span class="legend-swatch" style="background:<%= TOOTH_STATUSES[key].color %>"></span><%= TOOTH_STATUSES[key].label %></span>
+          <% }) %>
+        </div>
+      </div>
+
+      <aside class="odontogram-panel" aria-live="polite">
+        <h3 data-od-panel-title>Sélectionnez une dent</h3>
+        <p class="muted" data-od-panel-hint>Touchez une dent (11–48) dans la vue 3D ou sur l’affiche 2D.</p>
+        <form method="post" action="#" data-od-form hidden>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="tooth_number" value="">
+          <fieldset class="odontogram-statuses">
+            <legend>État de la dent</legend>
+            <% Object.keys(TOOTH_STATUSES).forEach(function(key) { %>
+              <label class="status-choice">
+                <input type="radio" name="status" value="<%= key %>">
+                <span class="legend-swatch" style="background:<%= TOOTH_STATUSES[key].color %>"></span>
+                <span><%= TOOTH_STATUSES[key].label %></span>
+              </label>
+            <% }) %>
+          </fieldset>
+          <label>Note clinique (soins, caries, observations)
+            <textarea name="note" rows="3" maxlength="2000" placeholder="Ex. : carie occlusale, composite prévu…"></textarea>
+          </label>
+          <div class="actions odontogram-save-row">
+            <button class="btn btn-primary" type="submit">Enregistrer la dent</button>
+            <span class="muted small" data-od-updated></span>
+          </div>
+          <p class="odontogram-feedback" data-od-feedback hidden></p>
+        </form>
+        <div class="odontogram-history" data-od-history hidden>
+          <h4>Diagnostics et actes déjà enregistrés sur cette dent</h4>
+          <ul class="plain-list" data-od-history-list></ul>
+        </div>
+      </aside>
+    </div>
+
+    <script type="application/json" id="odontogram-data"><%- JSON.stringify({
+      patientId: patient ? patient.id : null,
+      csrfToken: csrfToken,
+      records: records,
+      history: history,
+      statuses: TOOTH_STATUSES,
+      names: TOOTH_NAMES
+    }).replace(/</g, '\\u003c') %></script>
+  <% } %>
+</section>

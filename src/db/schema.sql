@@ -358,3 +358,16 @@ CREATE TABLE IF NOT EXISTS clinical_photos (
 );
 
 CREATE INDEX IF NOT EXISTS idx_clinical_photos_patient ON clinical_photos (patient_id, taken_at);
+
+-- Schéma dentaire FDI : état et note clinique par dent (11–48)
+CREATE TABLE IF NOT EXISTS tooth_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  tooth_number INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'saine',
+  note TEXT DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(patient_id, tooth_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_tooth_records_patient ON tooth_records (patient_id);

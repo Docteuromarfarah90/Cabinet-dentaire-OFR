@@ -54,9 +54,12 @@ router.get('/radiologie', async (req, res) => {
        ORDER BY r.taken_at DESC`
     )
     .all();
+  const odontogram = await require('./odontogram').buildOdontogramContext(req.query);
   res.render('radiology/index', {
     title: 'Radiologie',
     radiographs,
+    ...odontogram,
+    extraScripts: ['/public/odontogram3d.js'],
   });
 });
 

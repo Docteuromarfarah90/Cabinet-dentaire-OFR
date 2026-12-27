@@ -111,6 +111,8 @@ router.get('/patients/:id', async (req, res) => {
   const photos = await getDb().prepare('SELECT id, patient_id, category, stage, taken_at, teeth, notes, mime_type, original_name, size_bytes, created_at FROM clinical_photos WHERE patient_id = ? ORDER BY taken_at DESC, id DESC').all(patient.id);
   const { PHOTO_CATEGORIES, PHOTO_STAGES } = require('./photos');
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Djibouti', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const toothRecords = await getDb().prepare("SELECT tooth_number, status, note, updated_at FROM tooth_records WHERE patient_id = ? AND (status <> 'saine' OR (note IS NOT NULL AND note <> '')) ORDER BY tooth_number").all(patient.id);
+  const { TOOTH_STATUSES } = require('./odontogram');
   const prescriptions = await getDb().prepare('SELECT * FROM prescriptions WHERE patient_id = ? ORDER BY prescribed_at DESC').all(patient.id);
   const invoices = await getDb().prepare('SELECT * FROM invoices WHERE patient_id = ? ORDER BY issue_date DESC').all(patient.id);
   const appointments = await getDb().prepare('SELECT * FROM appointments WHERE patient_id = ? AND deleted_at IS NULL ORDER BY start_at DESC LIMIT 20').all(patient.id);
@@ -124,6 +126,8 @@ router.get('/patients/:id', async (req, res) => {
     PHOTO_CATEGORIES,
     PHOTO_STAGES,
     today,
+    toothRecords,
+    TOOTH_STATUSES,
     prescriptions,
     invoices,
     appointments

@@ -165,3 +165,70 @@ textarea { min-height: 80px; }
 @media (max-width: 600px) {
   .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
 }
+
+/* Schéma 3D FDI */
+.odontogram-patient { display: flex; gap: 0.8rem; align-items: end; flex-wrap: wrap; margin: 0.6rem 0; }
+.odontogram-patient label { min-width: min(320px, 100%); }
+.odontogram-toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+.odontogram-modes, .odontogram-presets { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.odontogram-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
+.odontogram-canvas { display: block; width: 100%; height: clamp(340px, 62vw, 600px); border-radius: 14px; touch-action: none; cursor: grab; background: #0f1a22; }
+.odontogram-hint { margin: 0.4rem 0 0; }
+.odontogram-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; margin-top: 0.7rem; font-size: 0.85rem; }
+.legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.25); vertical-align: middle; }
+.odontogram-panel { border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; background: #fbfdfe; display: grid; gap: 0.6rem; }
+.odontogram-panel h3 { margin: 0; }
+.odontogram-statuses { border: 0; padding: 0; margin: 0 0 0.6rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+.odontogram-statuses legend { font-weight: 600; margin-bottom: 0.3rem; }
+.status-choice { display: flex; align-items: center; gap: 0.4rem; border: 1px solid var(--line); border-radius: 10px; padding: 0.4rem 0.5rem; cursor: pointer; background: #fff; font-size: 0.86rem; }
+.status-choice:has(input:checked) { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(47,111,143,0.2); }
+.status-choice input { width: auto; margin: 0; }
+.odontogram-panel form { display: grid; gap: 0.6rem; }
+.odontogram-save-row { justify-content: flex-start; }
+.odontogram-feedback { margin: 0; padding: 0.5rem 0.7rem; border-radius: 8px; }
+.odontogram-feedback.ok { background: var(--green-soft); color: #1d5c46; }
+.odontogram-feedback.ko { background: var(--alert-soft); color: var(--alert); }
+.odontogram-history h4 { margin: 0.3rem 0; }
+.fdi-poster { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0.9rem; }
+.fdi-poster-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.fdi-chart { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 1.2rem; }
+.fdi-quadrant-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
+.fdi-q2 .fdi-quadrant-label, .fdi-q3 .fdi-quadrant-label { text-align: right; }
+.fdi-teeth { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.25rem; }
+.fdi-tooth { --tooth-color: #f4efe6; display: flex; flex-direction: column; align-items: center; gap: 0.15rem; border: 2px solid transparent; border-radius: 10px; background: transparent; padding: 0.25rem 0.1rem; cursor: pointer; font: inherit; min-width: 0; }
+.fdi-tooth.selected { border-color: #d99a1b; background: #fff7e0; }
+.fdi-tooth-shape { display: block; width: 80%; aspect-ratio: 1 / 1.15; background: var(--tooth-color); border: 1.5px solid #8a7f70; border-radius: 35% 35% 45% 45%; }
+.fdi-shape-3 { border-radius: 50% 50% 20% 20%; }
+.fdi-shape-6, .fdi-shape-7, .fdi-shape-8 { border-radius: 28%; width: 95%; }
+.fdi-tooth[data-status="absente"] .fdi-tooth-shape { border-style: dashed; opacity: 0.55; }
+.fdi-tooth-num { font-weight: 700; font-size: 0.85rem; }
+.fdi-tooth-note { font-size: 0.66rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fdi-axis-v { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 2px solid #334; pointer-events: none; }
+.fdi-axis-h { position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid #334; pointer-events: none; }
+.fdi-notes-table { margin-top: 0.8rem; }
+.fdi-notes-table h3 { margin: 0.2rem 0; }
+@media (max-width: 980px) {
+  .odontogram-layout { grid-template-columns: 1fr; }
+  .odontogram-statuses { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .fdi-teeth { gap: 0.1rem; }
+  .fdi-tooth-num { font-size: 0.72rem; }
+  .fdi-tooth-note { display: none; }
+  .odontogram-canvas { height: 380px; }
+}
+@media print {
+  body.printing-odontogram .sidebar, body.printing-odontogram .topbar, body.printing-odontogram .flash,
+  body.printing-odontogram .odontogram-toolbar, body.printing-odontogram .odontogram-patient,
+  body.printing-odontogram .odontogram-panel, body.printing-odontogram .odontogram-3d,
+  body.printing-odontogram .content > section:not(#schema-3d-fdi),
+  body.printing-odontogram .content > form { display: none !important; }
+  body.printing-odontogram .odontogram-2d { display: block !important; }
+  body.printing-odontogram .odontogram-layout { display: block; }
+  body.printing-odontogram .fdi-poster { border: 0; padding: 0; }
+  body.printing-odontogram .fdi-tooth-note { white-space: normal; }
+  .odontogram-card, .fdi-tooth-shape, .legend-swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+[hidden] { display: none !important; }
