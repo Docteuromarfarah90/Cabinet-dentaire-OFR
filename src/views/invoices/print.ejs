@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title><%= invoice.number %></title>
+  <link rel="stylesheet" href="/public/css/app.css">
+</head>
+<body class="print-page">
+  <header class="print-header">
+    <pre><%= settings.print_header %></pre>
+    <p><%= settings.clinic_phone %> · <%= settings.clinic_email %></p>
+  </header>
+  <h1>Facture <%= invoice.number %></h1>
+  <p>Date : <%= formatDay(invoice.issue_date) %></p>
+  <p><strong><%= invoice.last_name %> <%= invoice.first_name %></strong> · <%= invoice.file_number %></p>
+  <p><%= fullAddress(invoice) %></p>
+  <p><%= formatPhone(invoice.phone_country_code, invoice.phone_number) %> · <%= invoice.email %></p>
+  <table>
+    <thead><tr><th>Description</th><th>Qté</th><th>PU</th><th>Remise</th><th>Total</th></tr></thead>
+    <tbody>
+      <% invoice.items.forEach(function(item) { %>
+        <tr>
+          <td><%= item.description %></td>
+          <td><%= item.quantity %></td>
+          <td><%= money(item.unit_price, currency) %></td>
+          <td><%= money(item.discount, currency) %></td>
+          <td><%= money(item.line_total, currency) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p>Total : <%= money(invoice.total, currency) %></p>
+  <p>Payé : <%= money(invoice.paid_amount, currency) %> · Reste : <%= money(invoice.total - invoice.paid_amount, currency) %></p>
+  <script>window.print()</script>
+</body>
+</html>

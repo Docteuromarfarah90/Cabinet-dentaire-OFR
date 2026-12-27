@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2><%= RADIO_TYPES[radio.type] %> — <%= radio.last_name %> <%= radio.first_name %></h2>
+      <p class="muted"><%= formatDay(radio.taken_at) %> · Dents <%= radio.teeth || '—' %></p>
+      <p>CIM-10 : <%= radio.icd_code || '—' %> <%= radio.icd_label || '' %></p>
+      <p>CCAM : <%= radio.ccam_code || '—' %> <%= radio.ccam_label || '' %></p>
+      <p>Plan : <%= radio.plan_title || '—' %></p>
+    </div>
+  </div>
+  <div class="viewer-toolbar">
+    <button type="button" class="btn" data-tool="draw">Dessin</button>
+    <button type="button" class="btn" data-tool="arrow">Flèche</button>
+    <button type="button" class="btn" data-tool="circle">Cercle</button>
+    <button type="button" class="btn" data-tool="rect">Rectangle</button>
+    <button type="button" class="btn" data-tool="text">Texte</button>
+    <label>Couleur <input type="color" id="annoColor" value="#e74c3c"></label>
+    <label>Zoom <input type="range" id="annoZoom" min="0.5" max="3" step="0.1" value="1"></label>
+    <label>Luminosité <input type="range" id="annoBrightness" min="50" max="180" value="100"></label>
+    <label>Contraste <input type="range" id="annoContrast" min="50" max="180" value="100"></label>
+    <button type="button" class="btn btn-primary" id="annoSave">Enregistrer les annotations</button>
+  </div>
+  <div class="canvas-wrap">
+    <canvas id="radioCanvas"></canvas>
+  </div>
+  <p class="muted">Le cliché original n’est jamais modifié. Les annotations sont stockées en JSON, avec une image annotée optionnelle.</p>
+</section>
+<section class="card">
+  <h2>Historique radiologique</h2>
+  <ul class="plain-list">
+    <% history.forEach(function(item) { %>
+      <li><a href="/radiologie/<%= item.id %>"><%= formatDay(item.taken_at) %> · <%= RADIO_TYPES[item.type] %></a></li>
+    <% }) %>
+  </ul>
+</section>
+<script>
+  window.RADIO_VIEWER = {
+    image: "/radiologie/<%= radio.id %>/image",
+    annotations: <%- annotation %>,
+    saveUrl: "/radiologie/<%= radio.id %>/annotations",
+    csrf: "<%= csrfToken %>"
+  };
+</script>
+<% extraScripts = ['/public/js/radiology.js'] %>
+<%- include('../partials/footer') %>

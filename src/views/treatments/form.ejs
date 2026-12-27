@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<form class="card form-grid" method="post" action="/patients/<%= patient.id %>/traitements">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label class="full">Titre <input name="title" required></label>
+  <label>Catégorie
+    <select name="category">
+      <% Object.keys(PLAN_CATEGORIES).forEach(function(key) { %>
+        <option value="<%= key %>"><%= PLAN_CATEGORIES[key] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Statut
+    <select name="status">
+      <% Object.keys(PLAN_STATUSES).forEach(function(key) { %>
+        <option value="<%= key %>"><%= PLAN_STATUSES[key] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label class="full">Notes <textarea name="notes"></textarea></label>
+  <div class="full"><button class="btn btn-primary" type="submit">Créer le plan</button></div>
+</form>
+<%- include('../partials/footer') %>

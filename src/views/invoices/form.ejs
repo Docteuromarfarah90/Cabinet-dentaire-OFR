@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<form class="card" method="post" action="/patients/<%= patient.id %>/factures">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <p>Patient : <strong><%= patient.last_name %> <%= patient.first_name %></strong></p>
+  <label>Date <input type="date" name="issue_date" value="<%= new Date().toISOString().slice(0,10) %>"></label>
+  <label>Plan de traitement
+    <select name="treatment_plan_id">
+      <option value="">—</option>
+      <% plans.forEach(function(plan) { %>
+        <option value="<%= plan.id %>" <%= String(planId) === String(plan.id) ? 'selected' : '' %>><%= plan.title %></option>
+      <% }) %>
+    </select>
+  </label>
+  <div id="invoiceLines">
+    <div class="form-grid invoice-line">
+      <label>Acte
+        <select name="ccam_id">
+          <option value="">—</option>
+          <% acts.forEach(function(act) { %>
+            <option value="<%= act.id %>" data-label="<%= act.label_fr %>" data-price="<%= act.default_price %>"><%= act.code %> — <%= act.label_fr %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Description <input name="description"></label>
+      <label>Quantité <input type="number" name="quantity" value="1"></label>
+      <label>Prix unitaire <input type="number" step="0.01" name="unit_price" value="0"></label>
+      <label>Remise ligne <input type="number" step="0.01" name="line_discount" value="0"></label>
+    </div>
+  </div>
+  <button type="button" class="btn" id="addInvoiceLine">Ajouter une ligne</button>
+  <label>Remise globale <input type="number" step="0.01" name="discount" value="0"></label>
+  <label>Notes <textarea name="notes"></textarea></label>
+  <button class="btn btn-primary" type="submit">Créer la facture</button>
+</form>
+<% extraScripts = ['/public/js/invoices.js'] %>
+<%- include('../partials/footer') %>

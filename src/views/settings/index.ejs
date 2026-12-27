@@ -1,0 +1,129 @@
+<%- include('../partials/header') %>
+<form class="card form-grid" method="post" action="/parametres">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="full">Cabinet</h2>
+  <label>Praticien <input name="practitioner_name" value="<%= settings.practitioner_name %>"></label>
+  <label>Spécialité <input name="specialty" value="<%= settings.specialty %>"></label>
+  <label class="full">Adresse <input name="clinic_address" value="<%= settings.clinic_address %>"></label>
+  <label>Téléphone <input name="clinic_phone" value="<%= settings.clinic_phone %>"></label>
+  <label>E-mail <input name="clinic_email" value="<%= settings.clinic_email %>"></label>
+  <label>Devise
+    <select name="currency"><% CURRENCIES.forEach(function(c) { %><option <%= settings.currency === c ? 'selected' : '' %>><%= c %></option><% }) %></select>
+  </label>
+  <label>Fuseau
+    <select name="timezone"><% TIMEZONES.forEach(function(c) { %><option <%= settings.timezone === c ? 'selected' : '' %>><%= c %></option><% }) %></select>
+  </label>
+  <label class="full">En-tête d’impression <textarea name="print_header"><%= settings.print_header %></textarea></label>
+
+  <h2 class="full">SMTP</h2>
+  <label>Hôte <input name="smtp_host" value="<%= settings.smtp_host %>"></label>
+  <label>Port <input name="smtp_port" value="<%= settings.smtp_port %>"></label>
+  <label>Utilisateur <input name="smtp_user" value="<%= settings.smtp_user %>"></label>
+  <label>Mot de passe <input type="password" name="smtp_pass" value="<%= settings.smtp_pass %>"></label>
+  <label>Expéditeur <input name="smtp_from" value="<%= settings.smtp_from %>"></label>
+  <label>SSL/TLS <select name="smtp_secure"><option value="false">Non</option><option value="true" <%= settings.smtp_secure === 'true' ? 'selected' : '' %>>Oui</option></select></label>
+
+  <h2 class="full">SMS</h2>
+  <label>Fournisseur
+    <select name="sms_provider">
+      <option value="simulation" <%= settings.sms_provider === 'simulation' ? 'selected' : '' %>>Simulation</option>
+      <option value="http" <%= settings.sms_provider === 'http' ? 'selected' : '' %>>Passerelle HTTP</option>
+      <option value="twilio" <%= settings.sms_provider === 'twilio' ? 'selected' : '' %>>Twilio</option>
+    </select>
+  </label>
+  <label>URL HTTP <input name="sms_http_url" value="<%= settings.sms_http_url %>"></label>
+  <label>Twilio SID <input name="twilio_sid" value="<%= settings.twilio_sid %>"></label>
+  <label>Twilio token <input type="password" name="twilio_token" value="<%= settings.twilio_token %>"></label>
+  <label>Twilio from <input name="twilio_from" value="<%= settings.twilio_from %>"></label>
+
+  <h2 class="full">iCloud CalDAV</h2>
+  <label>URL CalDAV <input name="caldav_url" value="<%= settings.caldav_url %>"></label>
+  <label>Apple ID <input name="caldav_username" value="<%= settings.caldav_username %>"></label>
+  <label>Mot de passe d’application <input type="password" name="caldav_password" value="<%= settings.caldav_password %>"></label>
+  <label class="full">URL du calendrier <input name="caldav_calendar_url" value="<%= settings.caldav_calendar_url %>"></label>
+  <label>Activer iCloud
+    <select name="caldav_enabled"><option value="false">Non</option><option value="true" <%= settings.caldav_enabled === 'true' ? 'selected' : '' %>>Oui</option></select>
+  </label>
+  <p class="full muted">Dernière synchro iCloud : <%= settings.caldav_last_sync || 'jamais' %> · <%= settings.caldav_last_status || '' %></p>
+
+  <h2 class="full">Google Calendar OAuth</h2>
+  <label>Client ID <input name="google_client_id" value="<%= settings.google_client_id %>"></label>
+  <label>Client Secret <input type="password" name="google_client_secret" value="<%= settings.google_client_secret %>"></label>
+  <label class="full">Redirect URI <input name="google_redirect_uri" value="<%= settings.google_redirect_uri %>"></label>
+  <label>Calendrier <input name="google_calendar_id" value="<%= settings.google_calendar_id %>"></label>
+  <p class="full muted">Dernière synchro Google : <%= settings.google_last_sync || 'jamais' %> · <%= settings.google_last_status || '' %></p>
+  <p class="full muted">Dernière synchro complète : <%= settings.last_full_sync || 'jamais' %></p>
+  <div class="full"><button class="btn btn-primary" type="submit">Enregistrer les paramètres</button></div>
+</form>
+
+<section class="card actions">
+  <form method="post" action="/parametres/caldav/test">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="caldav_url" value="<%= settings.caldav_url %>">
+    <input type="hidden" name="caldav_username" value="<%= settings.caldav_username %>">
+    <input type="hidden" name="caldav_password" value="<%= settings.caldav_password %>">
+    <button class="btn" type="submit">Tester iCloud</button>
+  </form>
+  <form method="post" action="/parametres/sync">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn-primary" type="submit">Synchroniser maintenant</button>
+  </form>
+  <a class="btn" href="/parametres/google/connect">Connecter Google</a>
+  <form method="post" action="/parametres/google/disconnect">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn" type="submit">Déconnecter Google</button>
+  </form>
+  <form method="post" action="/parametres/ics/regenerer">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn" type="submit">Régénérer le jeton ICS</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Flux iCalendar</h2>
+  <p>Abonnement sécurisé : <code><%= appUrl %>/calendrier/<%= settings.ics_feed_token %>.ics</code></p>
+  <p>Documentation API : <a href="/api/docs">/api/docs</a></p>
+</section>
+
+<section class="card">
+  <h2>Utilisateurs</h2>
+  <table>
+    <thead><tr><th>Nom</th><th>Identifiant</th><th>E-mail</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <% users.forEach(function(u) { %>
+        <tr><td><%= u.full_name %></td><td><%= u.username %></td><td><%= u.email %></td><td><%= roleLabel(u.role) %></td></tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <form method="post" action="/parametres/utilisateurs" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Nom <input name="full_name" required></label>
+    <label>Identifiant <input name="username" required></label>
+    <label>E-mail <input type="email" name="email" required></label>
+    <label>Mot de passe <input type="password" name="password" required></label>
+    <label>Rôle
+      <select name="role"><option value="secretaire">Secrétaire / Assistante</option><option value="praticien">Praticien / Administrateur</option></select>
+    </label>
+    <div class="full"><button class="btn" type="submit">Créer l’utilisateur</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Journal de synchronisation</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Fournisseur</th><th>Sens</th><th>Action</th><th>Statut</th><th>Message</th></tr></thead>
+    <tbody>
+      <% logs.forEach(function(log) { %>
+        <tr>
+          <td><%= formatDateTime(log.created_at, timezone) %></td>
+          <td><%= log.provider %></td>
+          <td><%= log.direction %></td>
+          <td><%= log.action %></td>
+          <td><%= log.status %></td>
+          <td><%= log.message %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+<%- include('../partials/footer') %>

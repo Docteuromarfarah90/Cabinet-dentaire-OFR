@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+<form class="card form-grid" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2>Identité</h2>
+  <label>Nom <input name="last_name" required value="<%= patient.last_name || '' %>"></label>
+  <label>Prénom <input name="first_name" required value="<%= patient.first_name || '' %>"></label>
+  <label>Date de naissance <input type="date" name="birth_date" value="<%= patient.birth_date || '' %>"></label>
+  <label>Sexe
+    <select name="sex">
+      <option value="">—</option>
+      <option value="M" <%= patient.sex === 'M' ? 'selected' : '' %>>Homme</option>
+      <option value="F" <%= patient.sex === 'F' ? 'selected' : '' %>>Femme</option>
+      <option value="A" <%= patient.sex === 'A' ? 'selected' : '' %>>Autre</option>
+    </select>
+  </label>
+  <label>Profession <input name="profession" value="<%= patient.profession || '' %>"></label>
+  <label class="full">Notes <textarea name="notes"><%= patient.notes || '' %></textarea></label>
+
+  <h2>Coordonnées obligatoires</h2>
+  <label>Indicatif
+    <select name="phone_country_code" required>
+      <% COUNTRY_CODES.forEach(function(c) { %>
+        <option value="<%= c.code %>" <%= (patient.phone_country_code || '+253') === c.code ? 'selected' : '' %>><%= c.code %> · <%= c.country %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Téléphone <input name="phone_number" required value="<%= patient.phone_number || '' %>"></label>
+  <label class="full">E-mail <input type="email" name="email" required value="<%= patient.email || '' %>"></label>
+
+  <h2>Contact d’urgence</h2>
+  <label>Nom complet <input name="emergency_name" value="<%= patient.emergency_name || '' %>"></label>
+  <label>Lien de parenté <input name="emergency_relationship" value="<%= patient.emergency_relationship || '' %>"></label>
+  <label>Indicatif
+    <select name="emergency_phone_country_code">
+      <% COUNTRY_CODES.forEach(function(c) { %>
+        <option value="<%= c.code %>" <%= (patient.emergency_phone_country_code || '+253') === c.code ? 'selected' : '' %>><%= c.code %> · <%= c.country %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Téléphone d’urgence <input name="emergency_phone_number" value="<%= patient.emergency_phone_number || '' %>"></label>
+
+  <h2>Adresse postale</h2>
+  <label class="full">Rue <input name="street" value="<%= patient.street || '' %>"></label>
+  <label>Quartier <input name="district" value="<%= patient.district || '' %>"></label>
+  <label>Ville <input name="city" value="<%= patient.city || '' %>"></label>
+  <label>Code postal <input name="postal_code" value="<%= patient.postal_code || '' %>"></label>
+  <label>Pays <input name="country" value="<%= patient.country || '' %>"></label>
+
+  <h2>Antécédents médicaux et dentaires</h2>
+  <label class="full">Allergies <textarea name="allergies"><%= patient.allergies || '' %></textarea></label>
+  <label class="full">Maladies chroniques <textarea name="chronic_diseases"><%= patient.chronic_diseases || '' %></textarea></label>
+  <label class="full">Traitements en cours <textarea name="current_treatments"><%= patient.current_treatments || '' %></textarea></label>
+  <label class="full">Remarques anesthésiques / chirurgicales <textarea name="anesthetic_notes"><%= patient.anesthetic_notes || '' %></textarea></label>
+  <label class="full">Historique dentaire <textarea name="dental_history"><%= patient.dental_history || '' %></textarea></label>
+
+  <div class="full actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="/patients">Annuler</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<form class="card form-grid" method="post" action="<%= diagnosis.id ? '/diagnostics/' + diagnosis.id : '/patients/' + patient.id + '/diagnostics' %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <p class="full">Patient : <strong><%= patient.last_name %> <%= patient.first_name %></strong></p>
+  <label class="full">Recherche CIM-10
+    <input type="search" id="icdSearch" placeholder="K02, pulpite, carie…" autocomplete="off">
+    <input type="hidden" name="icd10_id" id="icdId" value="<%= diagnosis.icd10_id || '' %>">
+    <input type="text" name="icd10_code" id="icdCode" value="<%= diagnosis.code || '' %>" placeholder="Code sélectionné" readonly>
+    <div id="icdResults" class="suggest"></div>
+  </label>
+  <label>Date <input type="date" name="diagnosed_at" value="<%= diagnosis.diagnosed_at || '' %>"></label>
+  <label>Dents FDI <input name="teeth" id="teethInput" value="<%= diagnosis.teeth || '' %>" placeholder="11, 36, 75"></label>
+  <div class="full">
+    <h3>Schéma dentaire FDI</h3>
+    <div class="dental-chart" id="dentalChart"></div>
+  </div>
+  <label class="full">Actes CCAM associés
+    <input type="search" id="ccamSearch" placeholder="détartrage, HBJD001…" autocomplete="off">
+    <div id="ccamResults" class="suggest"></div>
+    <div id="selectedActs">
+      <% selectedActs.forEach(function(id) { %>
+        <label><input type="checkbox" name="ccam_ids" value="<%= id %>" checked> Acte #<%= id %></label>
+      <% }) %>
+    </div>
+  </label>
+  <label class="full">Observations <textarea name="observations"><%= diagnosis.observations || '' %></textarea></label>
+  <label class="full">Suivi d’évolution <textarea name="evolution"><%= diagnosis.evolution || '' %></textarea></label>
+  <div class="full actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="/patients/<%= patient.id %>">Retour</a>
+  </div>
+</form>
+<% extraScripts = ['/public/js/care.js'] %>
+<%- include('../partials/footer') %>

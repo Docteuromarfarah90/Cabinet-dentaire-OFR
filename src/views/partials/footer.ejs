@@ -1,0 +1,9 @@
+      </main>
+    </div>
+  </div>
+  <script src="/public/js/app.js"></script>
+  <% if (typeof extraScripts !== 'undefined') { extraScripts.forEach(function(src) { %>
+    <script src="<%= src %>"></script>
+  <% }) } %>
+</body>
+</html>

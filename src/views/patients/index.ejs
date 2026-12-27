@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-head">
+    <form method="get" action="/patients" class="search-inline">
+      <input type="search" name="q" value="<%= q %>" placeholder="Nom, téléphone, e-mail, n° de dossier">
+      <button class="btn" type="submit">Rechercher</button>
+    </form>
+    <a class="btn btn-primary" href="/patients/nouveau">Nouveau patient</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Dossier</th><th>Patient</th><th>Téléphone</th><th>E-mail</th><th>Ville</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% patients.forEach(function(p) { %>
+        <tr>
+          <td><%= p.file_number %></td>
+          <td>
+            <a href="/patients/<%= p.id %>"><%= p.last_name %> <%= p.first_name %></a>
+            <% if (p.allergies) { %><span class="alert-chip">Allergie</span><% } %>
+          </td>
+          <td><%= formatPhone(p.phone_country_code, p.phone_number) %></td>
+          <td><a href="mailto:<%= p.email %>"><%= p.email %></a></td>
+          <td><%= p.city || '' %></td>
+          <td><a href="/patients/<%= p.id %>/modifier">Modifier</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+<%- include('../partials/footer') %>

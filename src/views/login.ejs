@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — Cabinet dentaire</title>
+  <link rel="stylesheet" href="/public/css/app.css">
+</head>
+<body class="login-page">
+  <form class="login-card" method="post" action="/connexion">
+    <div class="brand">
+      <span class="brand-mark">DF</span>
+      <div>
+        <strong>Dr Omar Farah Robleh</strong>
+        <small>Cabinet dentaire · Djibouti</small>
+      </div>
+    </div>
+    <h1>Connexion</h1>
+    <% if (flash) { %><div class="flash flash-<%= flash.type %>"><%= flash.message %></div><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Identifiant ou e-mail
+      <input type="text" name="identifier" required autocomplete="username">
+    </label>
+    <label>Mot de passe
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn btn-primary" type="submit">Se connecter</button>
+    <% if (!isProduction) { %><p class="muted">Démonstration : <code>omar</code> / <code>Cabinet2026!</code></p><% } %>
+  </form>
+</body>
+</html>

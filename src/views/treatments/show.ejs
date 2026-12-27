@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2><%= plan.title %></h2>
+      <p><a href="/patients/<%= plan.patient_id %>"><%= plan.last_name %> <%= plan.first_name %></a> · <%= PLAN_CATEGORIES[plan.category] %></p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/traitements/<%= plan.id %>/imprimer">Imprimer le devis</a>
+      <a class="btn" href="/patients/<%= plan.patient_id %>/factures/nouveau?plan_id=<%= plan.id %>">Facturer</a>
+    </div>
+  </div>
+  <p>Progression : <strong><%= plan.progress %>%</strong> · Coût total : <strong><%= money(plan.total, currency) %></strong></p>
+  <div class="progress"><span style="width:<%= plan.progress %>%"></span></div>
+  <form method="post" action="/traitements/<%= plan.id %>" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Titre <input name="title" value="<%= plan.title %>"></label>
+    <label>Catégorie
+      <select name="category">
+        <% Object.keys(PLAN_CATEGORIES).forEach(function(key) { %>
+          <option value="<%= key %>" <%= plan.category === key ? 'selected' : '' %>><%= PLAN_CATEGORIES[key] %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Statut
+      <select name="status">
+        <% Object.keys(PLAN_STATUSES).forEach(function(key) { %>
+          <option value="<%= key %>" <%= plan.status === key ? 'selected' : '' %>><%= PLAN_STATUSES[key] %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label class="full">Notes <textarea name="notes"><%= plan.notes || '' %></textarea></label>
+    <div class="full"><button class="btn" type="submit">Mettre à jour</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Séances</h2>
+  <% plan.sessions.forEach(function(session) { %>
+    <form method="post" action="/seances/<%= session.id %>" class="session-card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <strong>Séance <%= session.session_number %></strong>
+      <input name="title" value="<%= session.title || '' %>">
+      <input type="date" name="planned_date" value="<%= session.planned_date || '' %>">
+      <input type="date" name="completed_date" value="<%= session.completed_date || '' %>">
+      <select name="status">
+        <% Object.keys(PLAN_STATUSES).forEach(function(key) { %>
+          <option value="<%= key %>" <%= session.status === key ? 'selected' : '' %>><%= PLAN_STATUSES[key] %></option>
+        <% }) %>
+      </select>
+      <input type="number" step="0.01" name="cost" value="<%= session.cost %>">
+      <input name="notes" value="<%= session.notes || '' %>">
+      <button class="btn btn-small" type="submit">OK</button>
+      <ul>
+        <% session.acts.forEach(function(act) { %>
+          <li><%= act.code %> <%= act.label_fr %> · <%= act.teeth || '' %> · <%= money(act.unit_price * act.quantity, currency) %></li>
+        <% }) %>
+      </ul>
+    </form>
+  <% }) %>
+
+  <h3>Ajouter une séance</h3>
+  <form method="post" action="/traitements/<%= plan.id %>/seances" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Titre <input name="title"></label>
+    <label>Date prévue <input type="date" name="planned_date"></label>
+    <label>Acte CCAM
+      <select name="ccam_id">
+        <option value="">—</option>
+        <% acts.forEach(function(act) { %>
+          <option value="<%= act.id %>"><%= act.code %> — <%= act.label_fr %> (<%= act.default_price %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Dents <input name="teeth"></label>
+    <label>Quantité <input type="number" name="quantity" value="1"></label>
+    <label>Prix unitaire <input type="number" step="0.01" name="unit_price"></label>
+    <label>Coût séance <input type="number" step="0.01" name="cost" value="0"></label>
+    <div class="full"><button class="btn btn-primary" type="submit">Ajouter</button></div>
+  </form>
+</section>
+<%- include('../partials/footer') %>

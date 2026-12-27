@@ -1,0 +1,29 @@
+<%- include('../partials/header') %>
+<form class="card" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <p>Patient : <strong><%= patient.last_name %> <%= patient.first_name %></strong></p>
+  <% if (patient.allergies) { %><div class="alert-banner">Allergies : <%= patient.allergies %></div><% } %>
+  <% if (!prescription.id) { %>
+    <p>Modèles :
+      <% templates.forEach(function(tpl) { %>
+        <a href="/patients/<%= patient.id %>/ordonnances/nouveau?template=<%= tpl.id %>"><%= tpl.name %></a>
+      <% }) %>
+    </p>
+  <% } %>
+  <label>Date <input type="date" name="prescribed_at" value="<%= prescription.prescribed_at %>"></label>
+  <div id="rxItems">
+    <% prescription.items.forEach(function(item) { %>
+      <div class="form-grid rx-item">
+        <label>Médicament <input name="medication" value="<%= item.medication %>"></label>
+        <label>Posologie <input name="dosage" value="<%= item.dosage %>"></label>
+        <label>Durée <input name="duration" value="<%= item.duration %>"></label>
+        <label>Instructions <input name="instructions" value="<%= item.instructions %>"></label>
+      </div>
+    <% }) %>
+  </div>
+  <button type="button" class="btn" id="addRxItem">Ajouter une ligne</button>
+  <label>Notes <textarea name="notes"><%= prescription.notes || '' %></textarea></label>
+  <button class="btn btn-primary" type="submit">Enregistrer</button>
+</form>
+<% extraScripts = ['/public/js/prescriptions.js'] %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,120 @@
+'use strict';
+
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+const helmet = require('helmet');
+const config = require('./config');
+const { migrate } = require('./db');
+const { ensureDefaults, clinicContext } = require('./services/settings');
+const { seedLibraries } = require('../scripts/seed-libraries');
+const { seed } = require('../scripts/seed');
+const { applyEnvCredentials } = require('./services/accounts');
+const SqliteSessionStore = require('./middleware/sessionStore');
+const { attachUser } = require('./middleware/auth');
+const csrf = require('./middleware/csrf');
+const { rateLimit } = require('./middleware/rateLimit');
+const { asyncHandler } = require('./utils/asyncHandler');
+const helpers = require('./utils/helpers');
+const { takeFlash } = helpers;
+
+async function bootstrapDatabase() {
+  await migrate();
+  await ensureDefaults();
+  await seedLibraries();
+  if (config.env !== 'test') {
+    await seed();
+  }
+  await applyEnvCredentials();
+}
+
+async function createApp() {
+  await bootstrapDatabase();
+
+  const app = express();
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, 'views'));
+  app.set('trust proxy', 1);
+
+  app.get('/health', (_req, res) => {
+    res.status(200).type('text').send('OK');
+  });
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+    })
+  );
+  app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+  app.use(express.json({ limit: '20mb' }));
+  app.use('/public', express.static(path.join(config.root, 'public')));
+  app.use('/api', rateLimit());
+  app.use(require('./routes/rest'));
+  app.use(
+    session({
+      name: 'cabinet.sid',
+      secret: config.sessionSecret,
+      resave: false,
+      saveUninitialized: false,
+      store: new SqliteSessionStore(),
+      cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: config.env === 'production',
+        maxAge: 12 * 60 * 60 * 1000,
+      },
+    })
+  );
+  app.use(attachUser);
+  app.use(
+    asyncHandler(async (req, res, next) => {
+      const clinic = await clinicContext();
+      Object.assign(res.locals, helpers, clinic, {
+        flash: takeFlash(req),
+        currentPath: req.path,
+        query: req.query,
+        appUrl: config.appUrl,
+        isProduction: config.env === 'production',
+      });
+      next();
+    })
+  );
+  app.use(csrf);
+
+  app.use(require('./routes/public'));
+  app.use(require('./routes/auth'));
+  app.use(require('./middleware/auth').requireAuth);
+  app.use(require('./routes/dashboard'));
+  app.use(require('./routes/patients'));
+  app.use(require('./routes/agenda'));
+  app.use(require('./routes/care'));
+  app.use(require('./routes/treatments'));
+  app.use(require('./routes/radiology'));
+  app.use(require('./routes/prescriptions'));
+  app.use(require('./routes/invoices'));
+  app.use(require('./routes/stats'));
+  app.use(require('./routes/settings'));
+  app.use(require('./routes/api'));
+
+  app.use((req, res) => {
+    if (req.path.startsWith('/api/')) {
+      return res.status(404).json({ error: 'introuvable', message: 'Endpoint API introuvable.' });
+    }
+    res.status(404).render('error', { title: 'Page introuvable', message: 'Cette page n’existe pas.' });
+  });
+
+  app.use((error, req, res, _next) => {
+    console.error(error);
+    if (req.path.startsWith('/api/')) {
+      return res.status(500).json({ error: 'erreur_interne', message: error.message });
+    }
+    res.status(500).render('error', {
+      title: 'Erreur',
+      message: config.env === 'production' ? 'Une erreur interne est survenue.' : error.message,
+    });
+  });
+
+  return app;
+}
+
+module.exports = { createApp, bootstrapDatabase };

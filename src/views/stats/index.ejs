@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="actions">
+    <a class="btn <%= period === 'semaine' ? 'btn-primary' : '' %>" href="/statistiques?periode=semaine">Semaine</a>
+    <a class="btn <%= period === 'mois' ? 'btn-primary' : '' %>" href="/statistiques?periode=mois">Mois</a>
+    <a class="btn <%= period === 'annee' ? 'btn-primary' : '' %>" href="/statistiques?periode=annee">Année</a>
+  </div>
+</section>
+<section class="grid stats-grid">
+  <article class="card"><h2>Nouveaux patients</h2><p class="stat"><%= stats.current.patients %></p><small><%= formatPercent(stats.comparison.patients) %> vs période précédente</small></article>
+  <article class="card"><h2>Rendez-vous tenus</h2><p class="stat"><%= stats.current.honored %></p><small><%= formatPercent(stats.comparison.honored) %> vs période précédente</small></article>
+  <article class="card"><h2>Rendez-vous annulés</h2><p class="stat"><%= stats.current.cancelled %></p><small><%= formatPercent(stats.comparison.cancelled) %> vs période précédente</small></article>
+  <article class="card"><h2>Chiffre d’affaires</h2><p class="stat"><%= money(stats.current.revenue, currency) %></p><small><%= formatPercent(stats.comparison.revenue) %> vs période précédente</small></article>
+</section>
+<section class="card">
+  <h2>Évolution</h2>
+  <canvas id="statsChart" height="120"></canvas>
+</section>
+<section class="grid two-col">
+  <article class="card">
+    <h2>Actes les plus fréquents</h2>
+    <ul class="plain-list">
+      <% stats.topActs.forEach(function(act) { %>
+        <li><%= act.label %> · <%= act.qty %> · <%= money(act.total, currency) %></li>
+      <% }) %>
+    </ul>
+  </article>
+  <% if (period === 'annee') { %>
+    <article class="card">
+      <h2>Patients les plus fidèles</h2>
+      <ul class="plain-list">
+        <% stats.loyalPatients.forEach(function(p) { %>
+          <li><a href="/patients/<%= p.id %>"><%= p.last_name %> <%= p.first_name %></a> · <%= p.visits %> visites</li>
+        <% }) %>
+      </ul>
+    </article>
+    <article class="card">
+      <h2>Revenus par type d’acte</h2>
+      <ul class="plain-list">
+        <% stats.revenueByActType.forEach(function(row) { %>
+          <li><%= row.category %> · <%= money(row.total, currency) %></li>
+        <% }) %>
+      </ul>
+    </article>
+  <% } %>
+</section>
+<script src="/public/vendor/chart.umd.min.js"></script>
+<script>
+  window.STATS_DATA = <%- JSON.stringify(stats) %>;
+  window.STATS_PERIOD = "<%= period %>";
+</script>
+<% extraScripts = ['/public/js/stats.js'] %>
+<%- include('../partials/footer') %>

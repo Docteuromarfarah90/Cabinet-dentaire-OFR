@@ -1,0 +1,86 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-head">
+    <div class="actions">
+      <a class="btn <%= view === 'jour' ? 'btn-primary' : '' %>" href="/agenda?vue=jour&date=<%= date %>">Jour</a>
+      <a class="btn <%= view === 'semaine' ? 'btn-primary' : '' %>" href="/agenda?vue=semaine&date=<%= date %>">Semaine</a>
+      <a class="btn <%= view === 'mois' ? 'btn-primary' : '' %>" href="/agenda?vue=mois&date=<%= date %>">Mois</a>
+    </div>
+    <form method="get" action="/agenda" class="search-inline">
+      <input type="hidden" name="vue" value="<%= view %>">
+      <input type="date" name="date" value="<%= date %>">
+      <button class="btn" type="submit">Afficher</button>
+    </form>
+    <a class="btn btn-primary" href="/agenda/nouveau">Nouveau rendez-vous</a>
+  </div>
+  <div class="legend">
+    <% Object.keys(APPOINTMENT_TYPES).forEach(function(key) { %>
+      <span class="pill" style="background:<%= APPOINTMENT_TYPES[key].color %>"><%= APPOINTMENT_TYPES[key].label %></span>
+    <% }) %>
+  </div>
+</section>
+
+<% if (view === 'mois') { %>
+  <section class="month-grid">
+    <% for (let i = 0; i < days; i++) {
+      const day = new Date(startLocal + 'T00:00:00Z');
+      day.setUTCDate(day.getUTCDate() + i);
+      const iso = day.toISOString().slice(0, 10);
+      const items = appointments.filter(function(a) { return toDateInput(a.start_at, timezone) === iso; });
+    %>
+      <article class="card day-cell">
+        <h3><a href="/agenda?vue=jour&date=<%= iso %>"><%= iso.slice(8) %></a></h3>
+        <% items.forEach(function(a) { %>
+          <a class="cal-event" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
+            <%= formatTime(a.start_at, timezone) %> <%= a.last_name %>
+          </a>
+        <% }) %>
+      </article>
+    <% } %>
+  </section>
+<% } else if (view === 'semaine') { %>
+  <section class="week-grid">
+    <% for (let i = 0; i < 7; i++) {
+      const day = new Date(startLocal + 'T00:00:00Z');
+      day.setUTCDate(day.getUTCDate() + i);
+      const iso = day.toISOString().slice(0, 10);
+      const items = appointments.filter(function(a) { return toDateInput(a.start_at, timezone) === iso; });
+    %>
+      <article class="card">
+        <h3><a href="/agenda?vue=jour&date=<%= iso %>"><%= formatDay(iso) %></a></h3>
+        <% items.forEach(function(a) { %>
+          <a class="cal-event" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
+            <strong><%= formatTime(a.start_at, timezone) %></strong>
+            <%= a.last_name %> <%= a.first_name %><br>
+            <small><%= APPOINTMENT_TYPES[a.type].label %> · <%= APPOINTMENT_STATUSES[a.status] %></small>
+          </a>
+        <% }) %>
+      </article>
+    <% } %>
+  </section>
+<% } else { %>
+  <section class="card">
+    <table>
+      <thead><tr><th>Horaire</th><th>Patient</th><th>Type</th><th>Statut</th><th>Motif</th><th></th></tr></thead>
+      <tbody>
+        <% appointments.forEach(function(a) { %>
+          <tr>
+            <td><%= formatTime(a.start_at, timezone) %> – <%= formatTime(a.end_at, timezone) %></td>
+            <td><a href="/patients/<%= a.patient_id %>"><%= a.last_name %> <%= a.first_name %></a></td>
+            <td><span class="pill" style="background:<%= APPOINTMENT_TYPES[a.type].color %>"><%= APPOINTMENT_TYPES[a.type].label %></span></td>
+            <td><%= APPOINTMENT_STATUSES[a.status] %></td>
+            <td><%= a.title || a.notes || '—' %></td>
+            <td>
+              <a href="/agenda/<%= a.id %>/modifier">Modifier</a>
+              <form method="post" action="/agenda/<%= a.id %>/rappel" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-small" type="submit">Rappel</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+<% } %>
+<%- include('../partials/footer') %>

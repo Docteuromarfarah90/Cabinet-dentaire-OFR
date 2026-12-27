@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <table>
+    <thead><tr><th>Envoyé</th><th>Patient</th><th>Rendez-vous</th><th>Canal</th><th>Décalage</th><th>Statut</th></tr></thead>
+    <tbody>
+      <% reminders.forEach(function(r) { %>
+        <tr>
+          <td><%= formatDateTime(r.sent_at || r.created_at, timezone) %></td>
+          <td><%= r.last_name %> <%= r.first_name %></td>
+          <td><%= formatDateTime(r.start_at, timezone) %></td>
+          <td><%= r.channel %></td>
+          <td><%= r.offset_hours %> h</td>
+          <td><%= r.status %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+<%- include('../partials/footer') %>

@@ -1,0 +1,16 @@
+services:
+  cabinet:
+    build: .
+    container_name: cabinet-dentaire
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/cabinet.sqlite
+      UPLOAD_DIR: /app/public/uploads/radiographs
+    volumes:
+      - ./data:/app/data
+      - ./public/uploads:/app/public/uploads

@@ -1,0 +1,43 @@
+{
+  "name": "cabinet-dentaire-omar-farah",
+  "version": "1.0.0",
+  "description": "Application web open source de gestion de cabinet dentaire pour le Dr Omar Farah Robleh",
+  "license": "MIT",
+  "private": false,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "setup": "node scripts/migrate.js && node scripts/seed.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
+  },
+  "keywords": [
+    "dentaire",
+    "cabinet",
+    "agenda",
+    "caldav",
+    "google-calendar",
+    "sqlite"
+  ],
+  "author": "Dr Omar Farah Robleh",
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^2.5.0",
+    "node-cron": "^4.6.2",
+    "nodemailer": "^11.2.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}

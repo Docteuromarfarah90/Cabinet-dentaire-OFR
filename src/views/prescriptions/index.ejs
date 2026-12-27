@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <h2>Ordonnances</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Patient</th><th></th></tr></thead>
+    <tbody>
+      <% prescriptions.forEach(function(pr) { %>
+        <tr>
+          <td><%= formatDay(pr.prescribed_at) %></td>
+          <td><a href="/patients/<%= pr.patient_id %>"><%= pr.last_name %> <%= pr.first_name %></a></td>
+          <td><a href="/ordonnances/<%= pr.id %>">Ouvrir</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Modèles éditables</h2>
+  <% templates.forEach(function(tpl) { const items = JSON.parse(tpl.items_json); %>
+    <form method="post" action="/modeles/<%= tpl.id %>" class="session-card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input name="name" value="<%= tpl.name %>">
+      <input name="category" value="<%= tpl.category %>">
+      <% items.forEach(function(item) { %>
+        <input name="medication" value="<%= item.medication %>">
+        <input name="dosage" value="<%= item.dosage %>">
+        <input name="duration" value="<%= item.duration %>">
+        <input name="instructions" value="<%= item.instructions %>">
+      <% }) %>
+      <button class="btn btn-small" type="submit">Enregistrer le modèle</button>
+    </form>
+  <% }) %>
+</section>
+<%- include('../partials/footer') %>

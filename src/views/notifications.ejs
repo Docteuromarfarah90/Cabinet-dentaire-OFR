@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<section class="card">
+  <ul class="plain-list">
+    <% notifications.forEach(function(item) { %>
+      <li>
+        <strong><%= item.title %></strong>
+        <p><%= item.body %></p>
+        <small class="muted"><%= formatDateTime(item.created_at, timezone) %></small>
+        <% if (item.link) { %> · <a href="<%= item.link %>">Ouvrir</a><% } %>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+<%- include('partials/footer') %>

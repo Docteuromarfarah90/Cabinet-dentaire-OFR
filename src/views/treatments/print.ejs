@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Plan de traitement — <%= plan.title %></title>
+  <link rel="stylesheet" href="/public/css/app.css">
+</head>
+<body class="print-page">
+  <header class="print-header">
+    <pre><%= settings.print_header %></pre>
+    <p><%= settings.clinic_phone %> · <%= settings.clinic_email %></p>
+  </header>
+  <h1>Devis / plan de traitement</h1>
+  <p><strong><%= plan.last_name %> <%= plan.first_name %></strong> · Dossier <%= plan.file_number %></p>
+  <p><%= fullAddress(plan) %></p>
+  <p><%= formatPhone(plan.phone_country_code, plan.phone_number) %> · <%= plan.email %></p>
+  <p><%= plan.title %> · <%= PLAN_CATEGORIES[plan.category] %> · <%= PLAN_STATUSES[plan.status] %></p>
+  <table>
+    <thead><tr><th>Séance</th><th>Date</th><th>Statut</th><th>Actes</th><th>Coût</th></tr></thead>
+    <tbody>
+      <% plan.sessions.forEach(function(session) { %>
+        <tr>
+          <td><%= session.session_number %>. <%= session.title || '' %></td>
+          <td><%= formatDay(session.planned_date || session.completed_date || '') %></td>
+          <td><%= PLAN_STATUSES[session.status] %></td>
+          <td><% session.acts.forEach(function(act) { %><div><%= act.label_fr %> <%= act.teeth || '' %></div><% }) %></td>
+          <td><%= money(session.cost, currency) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p class="total">Total : <%= money(plan.total, currency) %></p>
+  <script>window.print()</script>
+</body>
+</html>

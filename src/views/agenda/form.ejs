@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<form class="card form-grid" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label class="full">Patient
+    <select name="patient_id" required>
+      <option value="">Choisir un patient</option>
+      <% patients.forEach(function(p) { %>
+        <option value="<%= p.id %>" <%= String(appointment.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.file_number %> — <%= p.last_name %> <%= p.first_name %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Début <input type="datetime-local" name="start_at" required value="<%= appointment.start_at && appointment.start_at.includes('T') && appointment.start_at.length > 16 ? toDateTimeLocal(appointment.start_at, timezone) : (appointment.start_at || '') %>"></label>
+  <label>Fin <input type="datetime-local" name="end_at" required value="<%= appointment.end_at ? toDateTimeLocal(appointment.end_at, timezone) : '' %>"></label>
+  <label>Type
+    <select name="type">
+      <% Object.keys(APPOINTMENT_TYPES).forEach(function(key) { %>
+        <option value="<%= key %>" <%= appointment.type === key ? 'selected' : '' %>><%= APPOINTMENT_TYPES[key].label %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Statut
+    <select name="status">
+      <% Object.keys(APPOINTMENT_STATUSES).forEach(function(key) { %>
+        <option value="<%= key %>" <%= appointment.status === key ? 'selected' : '' %>><%= APPOINTMENT_STATUSES[key] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label class="full">Motif <input name="title" value="<%= appointment.title || '' %>"></label>
+  <label class="full">Notes <textarea name="notes"><%= appointment.notes || '' %></textarea></label>
+  <label class="full check-row"><input type="checkbox" name="force" value="1"> Forcer même en cas de conflit de créneau</label>
+  <div class="full actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="/agenda">Retour</a>
+  </div>
+</form>
+<% if (appointment.id) { %>
+  <form method="post" action="/agenda/<%= appointment.id %>/supprimer" class="card" onsubmit="return confirm('Annuler ce rendez-vous ?')">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn" type="submit">Annuler le rendez-vous</button>
+  </form>
+<% } %>
+<%- include('../partials/footer') %>

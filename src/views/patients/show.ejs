@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2><%= patient.last_name %> <%= patient.first_name %></h2>
+      <p class="muted">Dossier <%= patient.file_number %></p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/patients/<%= patient.id %>/modifier">Modifier</a>
+      <a class="btn" href="/agenda/nouveau?patient_id=<%= patient.id %>">Rendez-vous</a>
+      <a class="btn" href="/patients/<%= patient.id %>/diagnostics/nouveau">Diagnostic</a>
+      <a class="btn" href="/patients/<%= patient.id %>/traitements/nouveau">Plan de traitement</a>
+      <a class="btn" href="/patients/<%= patient.id %>/ordonnances/nouveau">Ordonnance</a>
+      <a class="btn" href="/patients/<%= patient.id %>/factures/nouveau">Facture</a>
+      <a class="btn" href="/patients/<%= patient.id %>/radiologie/nouveau">Radio</a>
+    </div>
+  </div>
+  <% if (patient.allergies) { %>
+    <div class="alert-banner">Allergies : <%= patient.allergies %></div>
+  <% } %>
+  <div class="grid two-col">
+    <div>
+      <h3>Coordonnées</h3>
+      <p>Téléphone : <%= formatPhone(patient.phone_country_code, patient.phone_number) %></p>
+      <p>E-mail : <%= patient.email %></p>
+      <p>Naissance : <%= patient.birth_date ? formatDay(patient.birth_date) : '—' %> · <%= patient.sex || '' %></p>
+      <p>Profession : <%= patient.profession || '—' %></p>
+    </div>
+    <div>
+      <h3>Adresse postale</h3>
+      <p><%= fullAddress(patient) || '—' %></p>
+      <h3>Contact d’urgence</h3>
+      <p><%= patient.emergency_name || '—' %> <% if (patient.emergency_relationship) { %>(<%= patient.emergency_relationship %>)<% } %></p>
+      <p><%= formatPhone(patient.emergency_phone_country_code, patient.emergency_phone_number) %></p>
+    </div>
+  </div>
+  <h3>Antécédents</h3>
+  <p><strong>Maladies chroniques :</strong> <%= patient.chronic_diseases || '—' %></p>
+  <p><strong>Traitements en cours :</strong> <%= patient.current_treatments || '—' %></p>
+  <p><strong>Anesthésie / chirurgie :</strong> <%= patient.anesthetic_notes || '—' %></p>
+  <p><strong>Historique dentaire :</strong> <%= patient.dental_history || '—' %></p>
+  <p><strong>Notes :</strong> <%= patient.notes || '—' %></p>
+</section>
+
+<section class="card">
+  <h2>Diagnostics CIM-10</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Code</th><th>Libellé</th><th>Dents</th><th>Évolution</th><th></th></tr></thead>
+    <tbody>
+      <% diagnoses.forEach(function(d) { %>
+        <tr>
+          <td><%= formatDay(d.diagnosed_at) %></td>
+          <td><%= d.code %></td>
+          <td><%= d.label_fr %></td>
+          <td><%= d.teeth || '—' %></td>
+          <td><%= d.evolution || '—' %></td>
+          <td><a href="/diagnostics/<%= d.id %>/modifier">Modifier</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<section class="grid two-col">
+  <article class="card">
+    <h2>Plans de traitement</h2>
+    <ul class="plain-list">
+      <% plans.forEach(function(plan) { %>
+        <li><a href="/traitements/<%= plan.id %>"><%= plan.title %></a> · <%= PLAN_STATUSES[plan.status] %></li>
+      <% }) %>
+    </ul>
+  </article>
+  <article class="card">
+    <h2>Radiographies</h2>
+    <ul class="plain-list">
+      <% radiographs.forEach(function(r) { %>
+        <li><a href="/radiologie/<%= r.id %>"><%= RADIO_TYPES[r.type] %></a> · <%= formatDay(r.taken_at) %></li>
+      <% }) %>
+    </ul>
+  </article>
+  <article class="card">
+    <h2>Ordonnances</h2>
+    <ul class="plain-list">
+      <% prescriptions.forEach(function(pr) { %>
+        <li><a href="/ordonnances/<%= pr.id %>"><%= formatDay(pr.prescribed_at) %></a></li>
+      <% }) %>
+    </ul>
+  </article>
+  <article class="card">
+    <h2>Factures</h2>
+    <ul class="plain-list">
+      <% invoices.forEach(function(inv) { %>
+        <li><a href="/factures/<%= inv.id %>"><%= inv.number %></a> · <%= INVOICE_STATUSES[inv.status] %> · <%= money(inv.total, currency) %></li>
+      <% }) %>
+    </ul>
+  </article>
+</section>
+<%- include('../partials/footer') %>

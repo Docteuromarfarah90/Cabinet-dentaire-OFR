@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<form class="card form-grid" method="post" action="/patients/<%= patient.id %>/radiologie" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <label>Type
+    <select name="type" required>
+      <% Object.keys(RADIO_TYPES).forEach(function(key) { %>
+        <option value="<%= key %>"><%= RADIO_TYPES[key] %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Date <input type="date" name="taken_at" value="<%= new Date().toISOString().slice(0,10) %>"></label>
+  <label>Dents FDI <input name="teeth" placeholder="36, 37"></label>
+  <label>Image (JPG, PNG, WebP, max. 10 Mo) <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required></label>
+  <label>Diagnostic CIM-10 lié
+    <select name="diagnosis_id">
+      <option value="">—</option>
+      <% diagnoses.forEach(function(d) { %>
+        <option value="<%= d.id %>"><%= d.code %> — <%= d.label_fr %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Acte CCAM
+    <select name="ccam_id">
+      <option value="">—</option>
+      <% acts.forEach(function(a) { %>
+        <option value="<%= a.id %>"><%= a.code %> — <%= a.label_fr %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Plan de traitement
+    <select name="treatment_plan_id">
+      <option value="">—</option>
+      <% plans.forEach(function(p) { %>
+        <option value="<%= p.id %>"><%= p.title %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label class="full">Notes <textarea name="notes"></textarea></label>
+  <div class="full"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+</form>
+<%- include('../partials/footer') %>

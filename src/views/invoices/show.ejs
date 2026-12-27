@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2><%= invoice.number %></h2>
+      <p><%= invoice.last_name %> <%= invoice.first_name %> · <%= INVOICE_STATUSES[invoice.status] %></p>
+    </div>
+    <a class="btn btn-primary" href="/factures/<%= invoice.id %>/imprimer">Imprimer</a>
+  </div>
+  <p><%= fullAddress(invoice) %></p>
+  <table>
+    <thead><tr><th>Description</th><th>Qté</th><th>PU</th><th>Remise</th><th>Total</th></tr></thead>
+    <tbody>
+      <% invoice.items.forEach(function(item) { %>
+        <tr>
+          <td><%= item.description %></td>
+          <td><%= item.quantity %></td>
+          <td><%= money(item.unit_price, currency) %></td>
+          <td><%= money(item.discount, currency) %></td>
+          <td><%= money(item.line_total, currency) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <p>Sous-total : <%= money(invoice.subtotal, currency) %> · Remise : <%= money(invoice.discount, currency) %></p>
+  <p>Total : <strong><%= money(invoice.total, currency) %></strong> · Payé : <%= money(invoice.paid_amount, currency) %> · Reste : <%= money(invoice.total - invoice.paid_amount, currency) %></p>
+</section>
+<section class="card">
+  <h2>Enregistrer un paiement</h2>
+  <form method="post" action="/factures/<%= invoice.id %>/paiements" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Montant <input type="number" step="0.01" name="amount" required></label>
+    <label>Mode
+      <select name="method">
+        <% Object.keys(PAYMENT_METHODS).forEach(function(key) { %>
+          <option value="<%= key %>"><%= PAYMENT_METHODS[key] %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Date <input type="datetime-local" name="paid_at"></label>
+    <div class="full"><button class="btn btn-primary" type="submit">Enregistrer et générer le reçu</button></div>
+  </form>
+  <h3>Paiements et reçus</h3>
+  <ul class="plain-list">
+    <% invoice.payments.forEach(function(p, idx) { const receipt = invoice.receipts[idx]; %>
+      <li>
+        <%= formatDateTime(p.paid_at, timezone) %> · <%= money(p.amount, currency) %> · <%= PAYMENT_METHODS[p.method] %>
+        <% if (receipt) { %> · <a href="/recus/<%= receipt.id %>/imprimer"><%= receipt.number %></a><% } %>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+<%- include('../partials/footer') %>
