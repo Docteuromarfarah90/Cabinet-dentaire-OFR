@@ -110,7 +110,7 @@ function buildFilters(query = {}) {
 
 async function listReceipts(db, query = {}) {
   const filters = buildFilters(query);
-  const rows = await db.prepare(`SELECT * FROM receipt_ledger ${filters.whereSql} ORDER BY receipt_date DESC, receipt_number DESC, id DESC`)
+  const rows = await db.prepare(`SELECT * FROM receipt_ledger ${filters.whereSql} ORDER BY CASE WHEN receipt_date IS NULL OR receipt_date = '' THEN 1 ELSE 0 END ASC, receipt_date ASC, CAST(receipt_number AS INTEGER) ASC, receipt_number ASC, id ASC`)
     .all(...filters.params);
   const months = (await db.prepare("SELECT DISTINCT substr(receipt_date, 1, 7) AS mois FROM receipt_ledger ORDER BY mois DESC").all())
     .map((r) => r.mois).filter(Boolean);

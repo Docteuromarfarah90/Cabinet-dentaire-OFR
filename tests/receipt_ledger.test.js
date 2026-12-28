@@ -169,6 +169,45 @@ describe('Registre des reçus (/recus)', () => {
     assert.equal(row.examen, 'Examen clinique');
   });
 
+  it('trie par date croissante puis par N° de reçu croissant (page et export CSV)', async () => {
+    // Insertion volontairement dans le désordre : date plus récente d'abord, N° plus grand avant plus petit.
+    const extra = [
+      ['2026-12-23', '0846', 'Tri Wahib Hussein Hassan'],
+      ['2026-12-14', '0845', 'Tri Nema Mohamed Batal'],
+      ['2026-12-08', '0839', 'Tri Huit Decembre'],
+      ['2026-12-14', '0844', 'Tri Mustafa Mahmoud Ragueh'],
+      ['', '0850', 'Tri Sans Date'],
+    ];
+    for (const [d, n, name] of extra) {
+      await db.prepare('INSERT INTO receipt_ledger (receipt_date, receipt_number, patient_name, amount_djf) VALUES (?, ?, ?, 1000)')
+        .run(d, n, name);
+    }
+    // Reçus présents : 0836 (05/12), 0840 (10/12), 0841 (12/12) + ceux ci-dessus.
+    const expected = ['0836', '0839', '0840', '0841', '0844', '0845', '0846', '0850'];
+
+    const listed = await ledger.listReceipts(db, {});
+    assert.deepEqual(listed.rows.map((r) => r.receipt_number), expected);
+    const dates = listed.rows.filter((r) => r.receipt_date).map((r) => r.receipt_date);
+    assert.deepEqual(dates, [...dates].sort());
+    assert.equal(listed.rows[listed.rows.length - 1].patient_name, 'Tri Sans Date');
+
+    const page = await agent.get('/recus');
+    assert.equal(page.status, 200);
+    const pageOrder = [...page.text.matchAll(/Tri [A-Za-z ]+|Idil Rayale Ibrahim|Test Patient|Autre Nom/g)].map((m) => m[0]);
+    const pageIdx = expected.map((n) => {
+      const row = listed.rows.find((r) => r.receipt_number === n);
+      return pageOrder.indexOf(row.patient_name);
+    });
+    assert.ok(pageIdx.every((v) => v >= 0), 'tous les reçus affichés : ' + JSON.stringify(pageOrder));
+    assert.deepEqual(pageIdx, [...pageIdx].sort((a, b) => a - b), 'ordre de la page');
+
+    const csv = await agent.get('/recus/export.csv');
+    const csvNumbers = csv.text.slice(1).trim().split('\r\n').slice(1).map((l) => l.split(';')[1]);
+    assert.deepEqual(csvNumbers, expected);
+
+    await db.prepare("DELETE FROM receipt_ledger WHERE patient_name LIKE 'Tri %'").run();
+  });
+
   it('supprime un reçu', async () => {
     const row = await db.prepare("SELECT * FROM receipt_ledger WHERE receipt_number = '0840'").get();
     const res = await agent.post('/recus/' + row.id + '/supprimer').type('form').send({ _csrf: csrf });
