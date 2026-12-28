@@ -1,0 +1,8 @@
+<%# Sélecteur global de site (session). Rouge = Cabinet OFR · Noir = Garde-Côtes. %>
+<div class="site-switcher site-switcher-<%= siteFilter %>" role="navigation" aria-label="Choisir le site affiché">
+  <span class="site-switcher-label">Site affiché :</span>
+  <a class="site-pill site-pill-all <%= siteFilter === 'tous' ? 'active' : '' %>" href="<%= siteSwitchUrl(currentPath, query, 'tous') %>">Tous les sites</a>
+  <a class="site-pill site-pill-ofr <%= siteFilter === 'ofr' ? 'active' : '' %>" href="<%= siteSwitchUrl(currentPath, query, 'ofr') %>"><span class="site-dot"></span>Cabinet OFR</a>
+  <a class="site-pill site-pill-garde <%= siteFilter === 'garde_cotes' ? 'active' : '' %>" href="<%= siteSwitchUrl(currentPath, query, 'garde_cotes') %>"><span class="site-dot"></span>Polyclinique Garde-Côtes — Stomatologie</a>
+  <span class="site-legend"><span class="site-legend-ofr">■ Rouge = Cabinet OFR</span> · <span class="site-legend-garde">■ Noir = Garde-Côtes</span></span>
+</div>

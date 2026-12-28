@@ -1,5 +1,5 @@
 <%- include('../partials/header') %>
-<section class="card">
+<section class="card <%= siteClass(prescription.site_key, 'site-card') %>">
   <div class="card-head">
     <h2>Ordonnance du <%= formatDay(prescription.prescribed_at) %></h2>
     <div class="actions">
@@ -12,7 +12,7 @@
       <a class="btn" href="/ordonnances/<%= prescription.id %>/imprimer?format=a5">Imprimer A5</a>
     </div>
   </div>
-  <p><%= prescription.last_name %> <%= prescription.first_name %> · <%= fullAddress(prescription) %></p>
+  <p><%= prescription.first_name %> <%= prescription.last_name %> <%- include('../partials/site-badge', { siteKey: prescription.site_key }) %> · <%= fullAddress(prescription) %></p>
   <ul>
     <% prescription.items.forEach(function(item) { %>
       <li><strong><%= item.medication %></strong> — <%= item.dosage %> — <%= item.duration %><br><small><%= item.instructions %></small></li>

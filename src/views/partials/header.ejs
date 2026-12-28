@@ -49,6 +49,9 @@
           <input type="search" name="q" placeholder="Rechercher un patient…" value="<%= typeof q !== 'undefined' ? q : '' %>">
         </form>
       </header>
+      <% if (currentUser) { %>
+        <%- include('site-switcher') %>
+      <% } %>
       <% if (flash) { %>
         <div class="flash flash-<%= flash.type %>"><%= flash.message %></div>
       <% } %>

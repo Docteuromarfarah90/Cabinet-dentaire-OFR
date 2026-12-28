@@ -30,7 +30,7 @@
       <h2>Patients les plus fidèles</h2>
       <ul class="plain-list">
         <% stats.loyalPatients.forEach(function(p) { %>
-          <li><a href="/patients/<%= p.id %>"><%= p.last_name %> <%= p.first_name %></a> · <%= p.visits %> visites</li>
+          <li><a href="/patients/<%= p.id %>"><%= p.first_name %> <%= p.last_name %></a> · <%= p.visits %> visites</li>
         <% }) %>
       </ul>
     </article>

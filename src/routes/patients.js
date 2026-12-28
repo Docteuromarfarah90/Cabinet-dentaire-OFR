@@ -2,7 +2,7 @@
 const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const {getDb} = require('../db');
-const {flash, isEmail, digitsOnly, nowIso} = require('../utils/helpers');
+const {flash, isEmail, digitsOnly, nowIso, normalizeSite, resolvePatientSite, resolveAppointmentSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 async function nextFileNumber() {
   const row = await getDb().prepare("SELECT file_number FROM patients WHERE file_number LIKE 'DOS-%' ORDER BY id DESC LIMIT 1").get();
@@ -44,7 +44,8 @@ function patientPayload(body) {
     chronic_diseases: body.chronic_diseases || null,
     current_treatments: body.current_treatments || null,
     anesthetic_notes: body.anesthetic_notes || null,
-    dental_history: body.dental_history || null
+    dental_history: body.dental_history || null,
+    site: normalizeSite(body.site)
   };
 }
 router.get('/patients', async (req, res) => {
@@ -61,6 +62,10 @@ router.get('/patients', async (req, res) => {
   } else {
     patients = await getDb().prepare("SELECT * FROM patients WHERE file_number != 'EXT-SYNC' ORDER BY last_name, first_name").all();
   }
+  patients.forEach((patient) => {
+    patient.site_key = resolvePatientSite(patient);
+  });
+  patients = filterBySite(patients, res.locals.siteFilter);
   res.render('patients/index', {
     title: 'Patients',
     patients,
@@ -71,6 +76,7 @@ router.get('/patients/nouveau', (req, res) => {
   res.render('patients/form', {
     title: 'Nouveau patient',
     patient: {
+      site: res.locals.siteFilter !== 'tous' ? res.locals.siteFilter : '',
       phone_country_code: '+253',
       emergency_phone_country_code: '+253',
       country: 'Djibouti'
@@ -91,9 +97,9 @@ router.post('/patients', async (req, res) => {
         phone_country_code, phone_number, email,
         emergency_name, emergency_relationship, emergency_phone_country_code, emergency_phone_number,
         street, district, city, postal_code, country,
-        allergies, chronic_diseases, current_treatments, anesthetic_notes, dental_history,
+        allergies, chronic_diseases, current_treatments, anesthetic_notes, dental_history, site,
         created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(await nextFileNumber(), data.last_name, data.first_name, data.birth_date, data.sex, data.profession, data.notes, data.phone_country_code, data.phone_number, data.email, data.emergency_name, data.emergency_relationship, data.emergency_phone_country_code, data.emergency_phone_number, data.street, data.district, data.city, data.postal_code, data.country, data.allergies, data.chronic_diseases, data.current_treatments, data.anesthetic_notes, data.dental_history, stamp, stamp);
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(await nextFileNumber(), data.last_name, data.first_name, data.birth_date, data.sex, data.profession, data.notes, data.phone_country_code, data.phone_number, data.email, data.emergency_name, data.emergency_relationship, data.emergency_phone_country_code, data.emergency_phone_number, data.street, data.district, data.city, data.postal_code, data.country, data.allergies, data.chronic_diseases, data.current_treatments, data.anesthetic_notes, data.dental_history, data.site || resolvePatientSite(data), stamp, stamp);
   flash(req, 'success', 'Patient créé.');
   return res.redirect(`/patients/${result.lastInsertRowid}`);
 });
@@ -115,9 +121,14 @@ router.get('/patients/:id', async (req, res) => {
   const { TOOTH_STATUSES } = require('./odontogram');
   const prescriptions = await getDb().prepare('SELECT * FROM prescriptions WHERE patient_id = ? ORDER BY prescribed_at DESC').all(patient.id);
   const invoices = await getDb().prepare('SELECT * FROM invoices WHERE patient_id = ? ORDER BY issue_date DESC').all(patient.id);
-  const appointments = await getDb().prepare('SELECT * FROM appointments WHERE patient_id = ? AND deleted_at IS NULL ORDER BY start_at DESC LIMIT 20').all(patient.id);
+  const appointments = await getDb().prepare(`SELECT a.*, ${PATIENT_SITE_COLUMNS} FROM appointments a JOIN patients p ON p.id = a.patient_id WHERE a.patient_id = ? AND a.deleted_at IS NULL ORDER BY a.start_at DESC LIMIT 20`).all(patient.id);
+  patient.site_key = resolvePatientSite(patient);
+  appointments.forEach((a) => {
+    a.site_key = resolveAppointmentSite(a);
+  });
+  photos.forEach((ph) => { ph.site_key = patient.site_key; });
   res.render('patients/show', {
-    title: `${patient.last_name} ${patient.first_name}`,
+    title: `${patient.first_name} ${patient.last_name}`,
     patient,
     diagnoses,
     plans,
@@ -139,6 +150,8 @@ router.get('/patients/:id/modifier', async (req, res) => {
     title: 'Introuvable',
     message: 'Patient introuvable.'
   });
+  patient.site_key = resolvePatientSite(patient);
+  if (!patient.site && patient.site_key) patient.site = patient.site_key;
   res.render('patients/form', {
     title: 'Modifier le patient',
     patient,
@@ -157,9 +170,9 @@ router.post('/patients/:id', async (req, res) => {
         phone_country_code=?, phone_number=?, email=?,
         emergency_name=?, emergency_relationship=?, emergency_phone_country_code=?, emergency_phone_number=?,
         street=?, district=?, city=?, postal_code=?, country=?,
-        allergies=?, chronic_diseases=?, current_treatments=?, anesthetic_notes=?, dental_history=?,
+        allergies=?, chronic_diseases=?, current_treatments=?, anesthetic_notes=?, dental_history=?, site=?,
         updated_at=?
-       WHERE id=?`).run(data.last_name, data.first_name, data.birth_date, data.sex, data.profession, data.notes, data.phone_country_code, data.phone_number, data.email, data.emergency_name, data.emergency_relationship, data.emergency_phone_country_code, data.emergency_phone_number, data.street, data.district, data.city, data.postal_code, data.country, data.allergies, data.chronic_diseases, data.current_treatments, data.anesthetic_notes, data.dental_history, nowIso(), req.params.id);
+       WHERE id=?`).run(data.last_name, data.first_name, data.birth_date, data.sex, data.profession, data.notes, data.phone_country_code, data.phone_number, data.email, data.emergency_name, data.emergency_relationship, data.emergency_phone_country_code, data.emergency_phone_number, data.street, data.district, data.city, data.postal_code, data.country, data.allergies, data.chronic_diseases, data.current_treatments, data.anesthetic_notes, data.dental_history, data.site, nowIso(), req.params.id);
   flash(req, 'success', 'Fiche patient mise à jour.');
   return res.redirect(`/patients/${req.params.id}`);
 });

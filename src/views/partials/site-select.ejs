@@ -1,0 +1,8 @@
+<%# Sélecteur de site dans les formulaires. Paramètre : selectedSite %>
+<label>Site de consultation
+  <select name="site" class="site-select">
+    <option value="" <%= !selectedSite ? 'selected' : '' %>>— Non précisé —</option>
+    <option value="ofr" <%= selectedSite === 'ofr' ? 'selected' : '' %>>Cabinet OFR (Rouge)</option>
+    <option value="garde_cotes" <%= selectedSite === 'garde_cotes' ? 'selected' : '' %>>Garde-Côtes (Noir)</option>
+  </select>
+</label>

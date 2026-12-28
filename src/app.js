@@ -66,6 +66,18 @@ async function createApp() {
     })
   );
   app.use(attachUser);
+  // Sélecteur global de site : ?site=tous|ofr|garde_cotes mémorisé dans la session.
+  app.use((req, res, next) => {
+    if (req.session) {
+      if (req.query && typeof req.query.site === 'string') {
+        req.session.siteFilter = helpers.normalizeSiteFilter(req.query.site);
+      }
+      req.siteFilter = helpers.normalizeSiteFilter(req.session.siteFilter);
+    } else {
+      req.siteFilter = 'tous';
+    }
+    next();
+  });
   app.use(
     asyncHandler(async (req, res, next) => {
       const clinic = await clinicContext();
@@ -73,6 +85,7 @@ async function createApp() {
         flash: takeFlash(req),
         currentPath: req.path,
         query: req.query,
+        siteFilter: req.siteFilter || 'tous',
         appUrl: config.appUrl,
         isProduction: config.env === 'production',
       });

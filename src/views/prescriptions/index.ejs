@@ -2,12 +2,13 @@
 <section class="card">
   <h2>Ordonnances</h2>
   <table>
-    <thead><tr><th>Date</th><th>Patient</th><th></th></tr></thead>
+    <thead><tr><th>Date</th><th>Patient</th><th>Site</th><th></th></tr></thead>
     <tbody>
       <% prescriptions.forEach(function(pr) { %>
-        <tr>
+        <tr class="<%= siteClass(pr.site_key) %>">
           <td><%= formatDay(pr.prescribed_at) %></td>
-          <td><a href="/patients/<%= pr.patient_id %>"><%= pr.last_name %> <%= pr.first_name %></a></td>
+          <td><a href="/patients/<%= pr.patient_id %>"><%= pr.first_name %> <%= pr.last_name %></a></td>
+          <td><%- include('../partials/site-badge', { siteKey: pr.site_key }) %></td>
           <td><a href="/ordonnances/<%= pr.id %>">Ouvrir</a></td>
         </tr>
       <% }) %>

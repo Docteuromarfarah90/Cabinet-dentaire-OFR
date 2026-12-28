@@ -53,7 +53,7 @@ describe('Photos buccales', () => {
     assert.equal(page.status, 200);
     assert.match(page.text, /Photos buccales/);
     assert.match(page.text, /accept="image\/\*"/);
-    assert.match(page.text, /Hassan Ahmed/);
+    assert.match(page.text, /Ahmed Hassan/);
   });
 
   let photoId;

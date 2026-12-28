@@ -1,9 +1,9 @@
 <%- include('../partials/header') %>
-<section class="card">
+<section class="card <%= siteClass(patient.site_key, 'site-card') %>">
   <div class="card-head">
     <div>
-      <h2><%= patient.last_name %> <%= patient.first_name %></h2>
-      <p class="muted">Dossier <%= patient.file_number %></p>
+      <h2><%= patient.first_name %> <%= patient.last_name %> <%- include('../partials/site-badge', { siteKey: patient.site_key }) %></h2>
+      <p class="muted">Dossier <%= patient.file_number %> · Site : <%= siteLabel(patient.site_key) %></p>
     </div>
     <div class="actions">
       <a class="btn" href="/patients/<%= patient.id %>/modifier">Modifier</a>

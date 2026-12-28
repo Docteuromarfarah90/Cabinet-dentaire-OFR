@@ -10,23 +10,25 @@
   <table>
     <thead>
       <tr>
-        <th>Dossier</th><th>Patient</th><th>Téléphone</th><th>E-mail</th><th>Ville</th><th></th>
+        <th>Dossier</th><th>Patient</th><th>Site</th><th>Téléphone</th><th>E-mail</th><th>Ville</th><th></th>
       </tr>
     </thead>
     <tbody>
       <% patients.forEach(function(p) { %>
-        <tr>
+        <tr class="<%= siteClass(p.site_key) %>">
           <td><%= p.file_number %></td>
           <td>
-            <a href="/patients/<%= p.id %>"><%= p.last_name %> <%= p.first_name %></a>
+            <a href="/patients/<%= p.id %>"><%= p.first_name %> <%= p.last_name %></a>
             <% if (p.allergies) { %><span class="alert-chip">Allergie</span><% } %>
           </td>
+          <td><%- include('../partials/site-badge', { siteKey: p.site_key }) %></td>
           <td><%= formatPhone(p.phone_country_code, p.phone_number) %></td>
           <td><a href="mailto:<%= p.email %>"><%= p.email %></a></td>
           <td><%= p.city || '' %></td>
           <td><a href="/patients/<%= p.id %>/modifier">Modifier</a></td>
         </tr>
       <% }) %>
+      <% if (!patients.length) { %><tr><td colspan="7" class="muted">Aucun patient pour ce site.</td></tr><% } %>
     </tbody>
   </table>
 </section>

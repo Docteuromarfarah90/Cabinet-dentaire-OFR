@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS patients (
   current_treatments TEXT,
   anesthetic_notes TEXT,
   dental_history TEXT,
+  site TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -75,6 +76,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   start_at TEXT NOT NULL,
   end_at TEXT NOT NULL,
   notes TEXT,
+  site TEXT,
   icloud_uid TEXT,
   icloud_etag TEXT,
   icloud_href TEXT,

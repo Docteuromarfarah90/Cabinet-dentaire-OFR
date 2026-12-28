@@ -7,13 +7,13 @@
   <style>@page { size: <%= format === 'a5' ? 'A5' : 'A4' %>; margin: 12mm; }</style>
 </head>
 <body class="print-page <%= format %>">
-  <header class="print-header">
-    <pre><%= settings.print_header %></pre>
+  <header class="print-header <%= siteClass(prescription.site_key, 'site-print') %>">
+    <pre><%= typeof printHeader !== 'undefined' && printHeader ? printHeader : settings.print_header %></pre>
     <p><%= settings.clinic_address %> · <%= settings.clinic_phone %> · <%= settings.clinic_email %></p>
   </header>
   <h1>Ordonnance</h1>
   <p>Date : <%= formatDay(prescription.prescribed_at) %></p>
-  <p><strong><%= prescription.last_name %> <%= prescription.first_name %></strong> · Dossier <%= prescription.file_number %></p>
+  <p><strong><%= prescription.first_name %> <%= prescription.last_name %></strong> · Dossier <%= prescription.file_number %></p>
   <p><%= fullAddress(prescription) %></p>
   <p><%= formatPhone(prescription.phone_country_code, prescription.phone_number) %> · <%= prescription.email %></p>
   <% if (prescription.allergies) { %><p><strong>Allergies :</strong> <%= prescription.allergies %></p><% } %>

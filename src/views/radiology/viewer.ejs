@@ -2,7 +2,7 @@
 <section class="card">
   <div class="card-head">
     <div>
-      <h2><%= RADIO_TYPES[radio.type] %> — <%= radio.last_name %> <%= radio.first_name %></h2>
+      <h2><%= RADIO_TYPES[radio.type] %> — <%= radio.first_name %> <%= radio.last_name %> <%- include('../partials/site-badge', { siteKey: radio.site_key }) %></h2>
       <p class="muted"><%= formatDay(radio.taken_at) %> · Dents <%= radio.teeth || '—' %></p>
       <p>CIM-10 : <%= radio.icd_code || '—' %> <%= radio.icd_label || '' %></p>
       <p>CCAM : <%= radio.ccam_code || '—' %> <%= radio.ccam_label || '' %></p>

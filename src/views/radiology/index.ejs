@@ -3,12 +3,13 @@
 <section class="card-head"><h2>Radiographies</h2></section>
 <section class="card">
   <table>
-    <thead><tr><th>Date</th><th>Patient</th><th>Type</th><th>Dents</th><th></th></tr></thead>
+    <thead><tr><th>Date</th><th>Patient</th><th>Site</th><th>Type</th><th>Dents</th><th></th></tr></thead>
     <tbody>
       <% radiographs.forEach(function(r) { %>
-        <tr>
+        <tr class="<%= siteClass(r.site_key) %>">
           <td><%= formatDay(r.taken_at) %></td>
-          <td><a href="/patients/<%= r.patient_id %>"><%= r.last_name %> <%= r.first_name %></a></td>
+          <td><a href="/patients/<%= r.patient_id %>"><%= r.first_name %> <%= r.last_name %></a></td>
+          <td><%- include('../partials/site-badge', { siteKey: r.site_key }) %></td>
           <td><%= RADIO_TYPES[r.type] %></td>
           <td><%= r.teeth || '—' %></td>
           <td><a href="/radiologie/<%= r.id %>">Ouvrir</a></td>

@@ -5,7 +5,7 @@
     <select name="patient_id" required>
       <option value="">Choisir un patient</option>
       <% patients.forEach(function(p) { %>
-        <option value="<%= p.id %>" <%= String(appointment.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.file_number %> — <%= p.last_name %> <%= p.first_name %></option>
+        <option value="<%= p.id %>" <%= String(appointment.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.file_number %> — <%= p.first_name %> <%= p.last_name %></option>
       <% }) %>
     </select>
   </label>
@@ -25,6 +25,7 @@
       <% }) %>
     </select>
   </label>
+  <%- include('../partials/site-select', { selectedSite: appointment.site || '' }) %>
   <label class="full">Motif <input name="title" value="<%= appointment.title || '' %>"></label>
   <label class="full">Notes <textarea name="notes"><%= appointment.notes || '' %></textarea></label>
   <label class="full check-row"><input type="checkbox" name="force" value="1"> Forcer même en cas de conflit de créneau</label>

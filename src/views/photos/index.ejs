@@ -12,7 +12,7 @@
       <select name="patient_id">
         <option value="">Tous les patients</option>
         <% patients.forEach(function(p) { %>
-          <option value="<%= p.id %>" <%= String(filters.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.last_name %> <%= p.first_name %> (<%= p.file_number %>)</option>
+          <option value="<%= p.id %>" <%= String(filters.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.first_name %> <%= p.last_name %> (<%= p.file_number %>)</option>
         <% }) %>
       </select>
     </label>

@@ -6,12 +6,12 @@
   <link rel="stylesheet" href="/public/css/app.css">
 </head>
 <body class="print-page">
-  <header class="print-header">
+  <header class="print-header <%= siteClass(receipt.site_key, 'site-print') %>">
     <pre><%= settings.print_header %></pre>
   </header>
   <h1>Reçu <%= receipt.number %></h1>
   <p>Facture <%= receipt.invoice_number %></p>
-  <p><strong><%= receipt.last_name %> <%= receipt.first_name %></strong> · <%= receipt.file_number %></p>
+  <p><strong><%= receipt.first_name %> <%= receipt.last_name %></strong> <%- include('../partials/site-badge', { siteKey: receipt.site_key }) %> · <%= receipt.file_number %></p>
   <p><%= fullAddress(receipt) %></p>
   <p>Montant reçu : <strong><%= money(receipt.amount, currency) %></strong></p>
   <p>Mode : <%= PAYMENT_METHODS[receipt.method] %></p>

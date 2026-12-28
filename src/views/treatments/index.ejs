@@ -1,11 +1,12 @@
 <%- include('../partials/header') %>
 <section class="card">
   <table>
-    <thead><tr><th>Patient</th><th>Plan</th><th>Catégorie</th><th>Statut</th><th>Coût</th></tr></thead>
+    <thead><tr><th>Patient</th><th>Site</th><th>Plan</th><th>Catégorie</th><th>Statut</th><th>Coût</th></tr></thead>
     <tbody>
       <% plans.forEach(function(plan) { %>
-        <tr>
-          <td><a href="/patients/<%= plan.patient_id %>"><%= plan.last_name %> <%= plan.first_name %></a></td>
+        <tr class="<%= siteClass(plan.site_key) %>">
+          <td><a href="/patients/<%= plan.patient_id %>"><%= plan.first_name %> <%= plan.last_name %></a></td>
+          <td><%- include('../partials/site-badge', { siteKey: plan.site_key }) %></td>
           <td><a href="/traitements/<%= plan.id %>"><%= plan.title %></a></td>
           <td><%= PLAN_CATEGORIES[plan.category] || plan.category %></td>
           <td><%= PLAN_STATUSES[plan.status] %></td>

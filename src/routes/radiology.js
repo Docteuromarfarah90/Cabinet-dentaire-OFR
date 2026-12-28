@@ -4,7 +4,7 @@ const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const multer = require('multer');
 const { getDb } = require('../db');
-const { flash, nowIso, parseTeeth } = require('../utils/helpers');
+const { flash, nowIso, parseTeeth, resolvePatientSite, filterBySite, PATIENT_SITE_COLUMNS } = require('../utils/helpers');
 const {
   MAX_RADIOGRAPH_BYTES,
   ALLOWED_MIME_TYPES,
@@ -49,15 +49,17 @@ async function sendRadiographImage(req, res) {
 router.get('/radiologie', async (req, res) => {
   const radiographs = await getDb()
     .prepare(
-      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.file_number
+      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}
        FROM radiographs r JOIN patients p ON p.id = r.patient_id
        ORDER BY r.taken_at DESC`
     )
     .all();
-  const odontogram = await require('./odontogram').buildOdontogramContext(req.query);
+  radiographs.forEach((r) => { r.site_key = resolvePatientSite(r); });
+  const visibleRadiographs = filterBySite(radiographs, res.locals.siteFilter);
+  const odontogram = await require('./odontogram').buildOdontogramContext(req.query, res.locals.siteFilter);
   res.render('radiology/index', {
     title: 'Radiologie',
-    radiographs,
+    radiographs: visibleRadiographs,
     ...odontogram,
     extraScripts: ['/public/odontogram3d.js'],
   });
@@ -150,7 +152,7 @@ router.get('/radiology/:id/image', sendRadiographImage);
 router.get('/radiologie/:id', async (req, res) => {
   const radio = await getDb()
     .prepare(
-      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.file_number, c.code AS icd_code, c.label_fr AS icd_label,
+      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}, c.code AS icd_code, c.label_fr AS icd_label,
               a.code AS ccam_code, a.label_fr AS ccam_label, t.title AS plan_title
        FROM radiographs r
        JOIN patients p ON p.id = r.patient_id
@@ -174,6 +176,7 @@ router.get('/radiologie/:id', async (req, res) => {
       `SELECT id, type, taken_at FROM radiographs WHERE patient_id = ? ORDER BY taken_at DESC, id DESC`
     )
     .all(radio.patient_id);
+  radio.site_key = resolvePatientSite(radio);
   res.render('radiology/viewer', {
     title: 'Visualiseur radiologique',
     radio,

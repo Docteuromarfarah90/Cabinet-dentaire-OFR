@@ -1,9 +1,9 @@
 <%- include('../partials/header') %>
-<section class="card">
+<section class="card <%= siteClass(invoice.site_key, 'site-card') %>">
   <div class="card-head">
     <div>
       <h2><%= invoice.number %></h2>
-      <p><%= invoice.last_name %> <%= invoice.first_name %> · <%= INVOICE_STATUSES[invoice.status] %></p>
+      <p><%= invoice.first_name %> <%= invoice.last_name %> <%- include('../partials/site-badge', { siteKey: invoice.site_key }) %> · <%= INVOICE_STATUSES[invoice.status] %></p>
     </div>
     <a class="btn btn-primary" href="/factures/<%= invoice.id %>/imprimer">Imprimer</a>
   </div>

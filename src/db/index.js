@@ -224,6 +224,41 @@ async function ensureRadiographStorage(database) {
   }
 }
 
+// Sites de consultation : Cabinet OFR (rouge) / Garde-Côtes (noir).
+// Colonne facultative « site » + remplissage automatique des anciennes fiches
+// à partir des notes / motifs (« Site : Cabinet OFR », « [Garde-Côtes] »…).
+async function ensureSiteColumns(database) {
+  await ensureColumn(database, 'patients', 'site', 'TEXT');
+  await ensureColumn(database, 'appointments', 'site', 'TEXT');
+  const sites = require('../utils/sites');
+  const patients = await database
+    .prepare("SELECT id, site, notes, dental_history, profession FROM patients WHERE site IS NULL OR site NOT IN ('ofr', 'garde_cotes')")
+    .all();
+  for (const patient of patients) {
+    const site = sites.resolvePatientSite({ notes: patient.notes, dental_history: patient.dental_history });
+    if (site) await database.prepare('UPDATE patients SET site = ? WHERE id = ?').run(site, patient.id);
+  }
+  const appointments = await database
+    .prepare(
+      `SELECT a.id, a.site, a.title, a.notes,
+              p.site AS patient_site, p.notes AS patient_notes, p.dental_history AS patient_dental_history
+       FROM appointments a JOIN patients p ON p.id = a.patient_id
+       WHERE a.site IS NULL OR a.site NOT IN ('ofr', 'garde_cotes')`
+    )
+    .all();
+  for (const appointment of appointments) {
+    const site = sites.resolveAppointmentSite({ ...appointment, site: null });
+    if (site) await database.prepare('UPDATE appointments SET site = ? WHERE id = ?').run(site, appointment.id);
+  }
+  const applied = await database.prepare('SELECT name FROM schema_migrations WHERE name = ?').get('003_site_columns');
+  if (!applied) {
+    await database.prepare('INSERT INTO schema_migrations (name, applied_at) VALUES (?, ?)').run(
+      '003_site_columns',
+      new Date().toISOString()
+    );
+  }
+}
+
 async function migrate(database = getDb()) {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   await database.exec(schema);
@@ -238,6 +273,7 @@ async function migrate(database = getDb()) {
     );
   }
   await ensureRadiographStorage(database);
+  await ensureSiteColumns(database);
   return database;
 }
 
@@ -247,6 +283,7 @@ module.exports = {
   closeDb,
   openDatabase,
   migrate,
+  ensureSiteColumns,
   get currentPath() {
     return currentPath;
   },

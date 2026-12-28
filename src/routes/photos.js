@@ -5,7 +5,7 @@ const { wrapRouter } = require('../utils/asyncHandler');
 const multer = require('multer');
 const path = require('path');
 const { getDb } = require('../db');
-const { flash, nowIso, parseTeeth } = require('../utils/helpers');
+const { flash, nowIso, parseTeeth, resolvePatientSite, filterBySite, PATIENT_SITE_COLUMNS } = require('../utils/helpers');
 const { toBuffer } = require('../services/radiographs');
 
 const router = express.Router();
@@ -91,7 +91,7 @@ const LIST_COLUMNS = `c.id, c.patient_id, c.category, c.stage, c.taken_at, c.tee
 
 async function listPatients() {
   return getDb()
-    .prepare('SELECT id, file_number, last_name, first_name FROM patients ORDER BY last_name, first_name')
+    .prepare('SELECT id, file_number, last_name, first_name, site, notes, dental_history FROM patients ORDER BY last_name, first_name')
     .all();
 }
 
@@ -117,16 +117,20 @@ router.get('/photos', async (req, res) => {
   }
   const photos = await getDb()
     .prepare(
-      `SELECT ${LIST_COLUMNS}, p.last_name, p.first_name, p.file_number
+      `SELECT ${LIST_COLUMNS}, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}
        FROM clinical_photos c JOIN patients p ON p.id = c.patient_id
        ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
        ORDER BY c.taken_at DESC, c.id DESC`
     )
     .all(...params);
-  const patients = await listPatients();
+  photos.forEach((ph) => { ph.site_key = resolvePatientSite(ph); });
+  const visiblePhotos = filterBySite(photos, res.locals.siteFilter);
+  let patients = await listPatients();
+  patients.forEach((p) => { p.site_key = resolvePatientSite(p); });
+  patients = filterBySite(patients, res.locals.siteFilter);
   res.render('photos/index', {
+    photos: visiblePhotos,
     title: 'Photos buccales',
-    photos,
     patients,
     filters,
     PHOTO_CATEGORIES,

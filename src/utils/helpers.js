@@ -132,7 +132,7 @@ function fullAddress(patient) {
 
 function patientName(patient) {
   if (!patient) return '';
-  return `${patient.last_name || ''} ${patient.first_name || ''}`.trim();
+  return `${patient.first_name || ''} ${patient.last_name || ''}`.trim();
 }
 
 function money(amount, currency = 'DJF') {
@@ -305,6 +305,7 @@ function roleLabel(role) {
 }
 
 module.exports = {
+  ...require('./sites'),
   COUNTRY_CODES,
   APPOINTMENT_TYPES,
   APPOINTMENT_STATUSES,

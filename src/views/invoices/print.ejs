@@ -6,13 +6,13 @@
   <link rel="stylesheet" href="/public/css/app.css">
 </head>
 <body class="print-page">
-  <header class="print-header">
+  <header class="print-header <%= siteClass(invoice.site_key, 'site-print') %>">
     <pre><%= settings.print_header %></pre>
     <p><%= settings.clinic_phone %> · <%= settings.clinic_email %></p>
   </header>
   <h1>Facture <%= invoice.number %></h1>
   <p>Date : <%= formatDay(invoice.issue_date) %></p>
-  <p><strong><%= invoice.last_name %> <%= invoice.first_name %></strong> · <%= invoice.file_number %></p>
+  <p><strong><%= invoice.first_name %> <%= invoice.last_name %></strong> <%- include('../partials/site-badge', { siteKey: invoice.site_key }) %> · <%= invoice.file_number %></p>
   <p><%= fullAddress(invoice) %></p>
   <p><%= formatPhone(invoice.phone_country_code, invoice.phone_number) %> · <%= invoice.email %></p>
   <table>

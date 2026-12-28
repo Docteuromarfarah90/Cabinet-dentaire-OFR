@@ -232,3 +232,56 @@ textarea { min-height: 80px; }
 }
 
 [hidden] { display: none !important; }
+
+/* ===== Sites de consultation : Rouge = Cabinet OFR · Noir = Garde-Côtes ===== */
+:root { --site-ofr: #c62828; --site-garde: #111827; }
+.site-switcher {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
+  padding: 0.6rem 1.2rem; background: #fff; border-bottom: 1px solid var(--line);
+}
+.site-switcher-ofr { border-bottom: 3px solid var(--site-ofr); }
+.site-switcher-garde_cotes { border-bottom: 3px solid var(--site-garde); }
+.site-switcher-label { font-weight: 600; font-size: 0.9rem; margin-right: 0.2rem; }
+.site-pill {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  border: 2px solid #94a3b8; border-radius: 999px; padding: 0.25rem 0.75rem;
+  font-size: 0.85rem; font-weight: 600; color: #334155; background: #fff; text-decoration: none;
+}
+.site-pill:hover { text-decoration: none; filter: brightness(0.96); }
+.site-pill .site-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: currentColor; }
+.site-pill-all.active { background: #334155; border-color: #334155; color: #fff; }
+.site-pill-ofr { border-color: var(--site-ofr); color: var(--site-ofr); }
+.site-pill-ofr.active { background: var(--site-ofr); color: #fff; }
+.site-pill-garde { border-color: var(--site-garde); color: var(--site-garde); }
+.site-pill-garde.active { background: var(--site-garde); color: #fff; }
+.site-legend { font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+.site-legend-ofr { color: var(--site-ofr); font-weight: 700; }
+.site-legend-garde { color: var(--site-garde); font-weight: 700; }
+.site-badge {
+  display: inline-block; border-radius: 999px; padding: 0.1rem 0.55rem; font-size: 0.75rem;
+  font-weight: 700; color: #fff; margin-left: 0.35rem; vertical-align: middle; white-space: nowrap;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.site-badge-ofr { background: var(--site-ofr); }
+.site-badge-garde { background: var(--site-garde); }
+.site-badge-none { background: #e5e7eb; color: #4b5563; font-weight: 500; }
+tr.site-row-ofr > td:first-child { border-left: 6px solid var(--site-ofr); }
+tr.site-row-garde > td:first-child { border-left: 6px solid var(--site-garde); }
+tr.site-row-ofr > td:nth-child(2) a, li.site-row-ofr > a:first-child { color: var(--site-ofr); font-weight: 600; }
+tr.site-row-garde > td:nth-child(2) a, li.site-row-garde > a:first-child { color: var(--site-garde); font-weight: 600; }
+li.site-row-ofr { border-left: 5px solid var(--site-ofr); padding-left: 0.5rem; }
+li.site-row-garde { border-left: 5px solid var(--site-garde); padding-left: 0.5rem; }
+.cal-event.site-event-ofr { border-left: 6px solid var(--site-ofr) !important; background: #fdecec; color: var(--site-ofr); }
+.cal-event.site-event-garde { border-left: 6px solid var(--site-garde) !important; background: #f3f4f6; color: var(--site-garde); }
+.cal-event .site-badge { margin-left: 0; margin-top: 0.2rem; }
+.card.site-card-ofr { border-left: 8px solid var(--site-ofr); }
+.card.site-card-garde { border-left: 8px solid var(--site-garde); }
+.card.site-card-ofr h2 { color: var(--site-ofr); }
+.card.site-card-garde h2 { color: var(--site-garde); }
+figure.photo-card.site-card-ofr { border: 3px solid var(--site-ofr); }
+figure.photo-card.site-card-garde { border: 3px solid var(--site-garde); }
+.print-header.site-print-ofr { border-bottom: 3px solid var(--site-ofr); }
+.print-header.site-print-garde { border-bottom: 3px solid var(--site-garde); }
+.print-header.site-print-ofr pre { color: var(--site-ofr); }
+.print-header.site-print-garde pre { color: var(--site-garde); }
+@media (max-width: 700px) { .site-legend { margin-left: 0; width: 100%; } }

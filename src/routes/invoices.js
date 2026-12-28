@@ -2,7 +2,7 @@
 const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const {getDb} = require('../db');
-const {flash, nowIso, nextNumber} = require('../utils/helpers');
+const {flash, nowIso, nextNumber, resolvePatientSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 async function refreshInvoice(invoiceId) {
   const items = await getDb().prepare('SELECT * FROM invoice_items WHERE invoice_id = ?').all(invoiceId);
@@ -16,9 +16,10 @@ async function refreshInvoice(invoiceId) {
 }
 async function loadInvoice(id) {
   const invoice = await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number, p.street, p.district, p.city, p.postal_code, p.country,
-              p.phone_country_code, p.phone_number, p.email
+              p.phone_country_code, p.phone_number, p.email, ${PATIENT_SITE_COLUMNS}
        FROM invoices i JOIN patients p ON p.id = i.patient_id WHERE i.id = ?`).get(id);
   if (!invoice) return null;
+  invoice.site_key = resolvePatientSite(invoice);
   invoice.items = await getDb().prepare('SELECT * FROM invoice_items WHERE invoice_id = ?').all(id);
   invoice.payments = await getDb().prepare('SELECT * FROM payments WHERE invoice_id = ? ORDER BY paid_at').all(id);
   invoice.receipts = await getDb().prepare('SELECT * FROM receipts WHERE invoice_id = ? ORDER BY issued_at').all(id);
@@ -26,9 +27,11 @@ async function loadInvoice(id) {
 }
 router.get('/factures', async (req, res) => {
   const status = req.query.statut;
-  const invoices = status ? await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number FROM invoices i
-           JOIN patients p ON p.id = i.patient_id WHERE i.status = ? ORDER BY i.issue_date DESC`).all(status) : await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number FROM invoices i
+  let invoices = status ? await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS} FROM invoices i
+           JOIN patients p ON p.id = i.patient_id WHERE i.status = ? ORDER BY i.issue_date DESC`).all(status) : await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS} FROM invoices i
            JOIN patients p ON p.id = i.patient_id ORDER BY i.issue_date DESC`).all();
+  invoices.forEach((inv) => { inv.site_key = resolvePatientSite(inv); });
+  invoices = filterBySite(invoices, res.locals.siteFilter);
   res.render('invoices/index', {
     title: 'Facturation',
     invoices,
@@ -126,7 +129,8 @@ router.get('/factures/:id/imprimer', async (req, res) => {
 router.get('/recus/:id/imprimer', async (req, res) => {
   const receipt = await getDb().prepare(`SELECT r.*, p.amount, p.method, p.paid_at, i.number AS invoice_number, i.total, i.paid_amount,
               pt.last_name, pt.first_name, pt.file_number, pt.street, pt.district, pt.city, pt.postal_code, pt.country,
-              pt.phone_country_code, pt.phone_number, pt.email
+              pt.phone_country_code, pt.phone_number, pt.email,
+              pt.site AS patient_site, pt.notes AS patient_notes, pt.dental_history AS patient_dental_history
        FROM receipts r
        JOIN payments p ON p.id = r.payment_id
        JOIN invoices i ON i.id = r.invoice_id
@@ -136,6 +140,7 @@ router.get('/recus/:id/imprimer', async (req, res) => {
     title: 'Introuvable',
     message: 'Reçu introuvable.'
   });
+  receipt.site_key = resolvePatientSite(receipt);
   res.render('invoices/receipt', {
     title: receipt.number,
     receipt

@@ -2,8 +2,8 @@
 <form class="card form-grid" method="post" action="<%= action %>">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <h2>Identité</h2>
-  <label>Nom <input name="last_name" required value="<%= patient.last_name || '' %>"></label>
   <label>Prénom <input name="first_name" required value="<%= patient.first_name || '' %>"></label>
+  <label>Nom <input name="last_name" required value="<%= patient.last_name || '' %>"></label>
   <label>Date de naissance <input type="date" name="birth_date" value="<%= patient.birth_date || '' %>"></label>
   <label>Sexe
     <select name="sex">
@@ -14,6 +14,7 @@
     </select>
   </label>
   <label>Profession <input name="profession" value="<%= patient.profession || '' %>"></label>
+  <%- include('../partials/site-select', { selectedSite: patient.site || '' }) %>
   <label class="full">Notes <textarea name="notes"><%= patient.notes || '' %></textarea></label>
 
   <h2>Coordonnées obligatoires</h2>

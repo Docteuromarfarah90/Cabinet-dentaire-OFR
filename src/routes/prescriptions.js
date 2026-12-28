@@ -2,13 +2,14 @@
 const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const {getDb} = require('../db');
-const {flash, nowIso} = require('../utils/helpers');
+const {flash, nowIso, resolvePatientSite, filterBySite, prescriptionHeaderForSite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 async function loadPrescription(id) {
   const prescription = await getDb().prepare(`SELECT pr.*, p.last_name, p.first_name, p.file_number, p.birth_date, p.street, p.district, p.city,
-              p.postal_code, p.country, p.phone_country_code, p.phone_number, p.email, p.allergies
+              p.postal_code, p.country, p.phone_country_code, p.phone_number, p.email, p.allergies, ${PATIENT_SITE_COLUMNS}
        FROM prescriptions pr JOIN patients p ON p.id = pr.patient_id WHERE pr.id = ?`).get(id);
   if (!prescription) return null;
+  prescription.site_key = resolvePatientSite(prescription);
   prescription.items = await getDb().prepare('SELECT * FROM prescription_items WHERE prescription_id = ? ORDER BY sort_order, id').all(id);
   return prescription;
 }
@@ -27,9 +28,11 @@ async function saveItems(prescriptionId, body) {
   }
 }
 router.get('/ordonnances', async (req, res) => {
-  const prescriptions = await getDb().prepare(`SELECT pr.*, p.last_name, p.first_name, p.file_number
+  let prescriptions = await getDb().prepare(`SELECT pr.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}
        FROM prescriptions pr JOIN patients p ON p.id = pr.patient_id
        ORDER BY pr.prescribed_at DESC`).all();
+  prescriptions.forEach((pr) => { pr.site_key = resolvePatientSite(pr); });
+  prescriptions = filterBySite(prescriptions, res.locals.siteFilter);
   const templates = await getDb().prepare('SELECT * FROM prescription_templates ORDER BY category, name').all();
   res.render('prescriptions/index', {
     title: 'Ordonnances',
@@ -129,6 +132,7 @@ router.get('/ordonnances/:id/imprimer', async (req, res) => {
   res.render('prescriptions/print', {
     title: 'Ordonnance',
     prescription,
+    printHeader: prescriptionHeaderForSite(prescription.site_key, res.locals.settings.print_header),
     format: req.query.format === 'a5' ? 'a5' : 'a4'
   });
 });

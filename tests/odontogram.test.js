@@ -53,7 +53,7 @@ describe('Schéma dentaire 3D FDI', () => {
     assert.equal(page.status, 200);
     assert.match(page.text, /odontogram-canvas/);
     assert.match(page.text, /\/public\/odontogram3d\.js/);
-    assert.match(page.text, /Hassan Ahmed/);
+    assert.match(page.text, /Ahmed Hassan/);
     assert.match(page.text, /"patientId":1/);
     assert.match(page.text, /Schéma 3D FDI/);
     for (const n of [11, 18, 21, 28, 31, 38, 41, 48]) assert.match(page.text, new RegExp(`data-tooth="${n}"`));

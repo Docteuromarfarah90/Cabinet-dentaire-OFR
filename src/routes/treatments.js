@@ -2,16 +2,17 @@
 const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const {getDb} = require('../db');
-const {flash, nowIso} = require('../utils/helpers');
+const {flash, nowIso, resolvePatientSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 async function planTotal(planId) {
   return (await getDb().prepare('SELECT COALESCE(SUM(cost), 0) AS total FROM treatment_sessions WHERE plan_id = ?').get(planId)).total;
 }
 async function loadPlan(id) {
   const plan = await getDb().prepare(`SELECT t.*, p.last_name, p.first_name, p.file_number, p.street, p.district, p.city, p.postal_code, p.country,
-              p.phone_country_code, p.phone_number, p.email
+              p.phone_country_code, p.phone_number, p.email, ${PATIENT_SITE_COLUMNS}
        FROM treatment_plans t JOIN patients p ON p.id = t.patient_id WHERE t.id = ?`).get(id);
   if (!plan) return null;
+  plan.site_key = resolvePatientSite(plan);
   const sessions = await getDb().prepare('SELECT * FROM treatment_sessions WHERE plan_id = ? ORDER BY session_number').all(id);
   for (const session of sessions) {
     session.acts = await getDb().prepare(`SELECT sa.*, c.code, c.label_fr FROM session_acts sa
@@ -24,10 +25,12 @@ async function loadPlan(id) {
   return plan;
 }
 router.get('/traitements', async (req, res) => {
-  const plans = await getDb().prepare(`SELECT t.*, p.last_name, p.first_name, p.file_number,
+  let plans = await getDb().prepare(`SELECT t.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS},
               (SELECT COALESCE(SUM(cost),0) FROM treatment_sessions s WHERE s.plan_id = t.id) AS total
        FROM treatment_plans t JOIN patients p ON p.id = t.patient_id
        ORDER BY t.updated_at DESC`).all();
+  plans.forEach((plan) => { plan.site_key = resolvePatientSite(plan); });
+  plans = filterBySite(plans, res.locals.siteFilter);
   res.render('treatments/index', {
     title: 'Plans de traitement',
     plans

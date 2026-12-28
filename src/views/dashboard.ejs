@@ -19,13 +19,14 @@
     <p class="muted">Aucun rendez-vous aujourd’hui.</p>
   <% } else { %>
     <table>
-      <thead><tr><th>Heure</th><th>Patient</th><th>Type</th><th>Statut</th><th>Téléphone</th><th></th></tr></thead>
+      <thead><tr><th>Heure</th><th>Patient</th><th>Site</th><th>Type</th><th>Statut</th><th>Téléphone</th><th></th></tr></thead>
       <tbody>
         <% today.appointments.forEach(function(rdv) { %>
-          <tr>
+          <tr class="<%= siteClass(rdv.site_key) %>">
             <td><%= formatTime(rdv.start_at, timezone) %> – <%= formatTime(rdv.end_at, timezone) %></td>
-            <td><a href="/patients/<%= rdv.patient_id %>"><%= rdv.last_name %> <%= rdv.first_name %></a></td>
-            <td><span class="pill" style="background:<%= APPOINTMENT_TYPES[rdv.type].color %>"><%= APPOINTMENT_TYPES[rdv.type].label %></span></td>
+            <td><a href="/patients/<%= rdv.patient_id %>"><%= rdv.first_name %> <%= rdv.last_name %></a></td>
+            <td><%- include('partials/site-badge', { siteKey: rdv.site_key }) %></td>
+            <td><span class="pillstyle="background:<%= APPOINTMENT_TYPES[rdv.type].color %>"><%= APPOINTMENT_TYPES[rdv.type].label %></span></td>
             <td><%= APPOINTMENT_STATUSES[rdv.status] %></td>
             <td><%= formatPhone(rdv.phone_country_code, rdv.phone_number) %></td>
             <td><a href="/agenda/<%= rdv.id %>/modifier">Modifier</a></td>
@@ -42,7 +43,7 @@
     <% if (!today.newPatients.length) { %><p class="muted">Aucun nouveau dossier aujourd’hui.</p><% } %>
     <ul class="plain-list">
       <% today.newPatients.forEach(function(p) { %>
-        <li><a href="/patients/<%= p.id %>"><%= p.last_name %> <%= p.first_name %></a> · <%= p.file_number %></li>
+        <li class="<%= siteClass(p.site_key) %>"><a href="/patients/<%= p.id %>"><%= p.first_name %> <%= p.last_name %></a> · <%= p.file_number %> <%- include('partials/site-badge', { siteKey: p.site_key }) %></li>
       <% }) %>
     </ul>
   </article>
@@ -51,7 +52,7 @@
     <ul class="plain-list">
       <% reminders.forEach(function(rdv) { %>
         <li>
-          <%= formatDateTime(rdv.start_at, timezone) %> — <%= rdv.last_name %> <%= rdv.first_name %>
+          <span class="<%= siteClass(rdv.site_key) %>"><%= formatDateTime(rdv.start_at, timezone) %> — <%= rdv.first_name %> <%= rdv.last_name %> <%- include('partials/site-badge', { siteKey: rdv.site_key }) %></span>
           <form method="post" action="/agenda/<%= rdv.id %>/rappel" class="inline-form">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="btn btn-small" type="submit">Envoyer</button>

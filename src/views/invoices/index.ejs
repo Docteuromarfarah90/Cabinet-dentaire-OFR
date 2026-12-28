@@ -7,13 +7,14 @@
     <a class="btn <%= status === 'impayee' ? 'btn-primary' : '' %>" href="/factures?statut=impayee">Impayées</a>
   </div>
   <table>
-    <thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Total</th><th>Payé</th><th>Statut</th></tr></thead>
+    <thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Site</th><th>Total</th><th>Payé</th><th>Statut</th></tr></thead>
     <tbody>
       <% invoices.forEach(function(inv) { %>
-        <tr>
+        <tr class="<%= siteClass(inv.site_key) %>">
           <td><a href="/factures/<%= inv.id %>"><%= inv.number %></a></td>
           <td><%= formatDay(inv.issue_date) %></td>
-          <td><%= inv.last_name %> <%= inv.first_name %></td>
+          <td><%= inv.first_name %> <%= inv.last_name %></td>
+          <td><%- include('../partials/site-badge', { siteKey: inv.site_key }) %></td>
           <td><%= money(inv.total, currency) %></td>
           <td><%= money(inv.paid_amount, currency) %></td>
           <td><%= INVOICE_STATUSES[inv.status] %></td>

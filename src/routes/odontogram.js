@@ -65,7 +65,7 @@ function teethList(value) {
 
 async function listPatients() {
   return getDb()
-    .prepare('SELECT id, file_number, last_name, first_name FROM patients ORDER BY last_name, first_name')
+    .prepare('SELECT id, file_number, last_name, first_name, site, notes, dental_history FROM patients ORDER BY last_name, first_name')
     .all();
 }
 
@@ -125,8 +125,11 @@ async function loadPatientChart(patientId) {
   return { records, history };
 }
 
-async function buildOdontogramContext(query) {
-  const patients = await listPatients();
+async function buildOdontogramContext(query, siteFilter = 'tous') {
+  const sites = require('../utils/sites');
+  let patients = await listPatients();
+  patients.forEach((p) => { p.site_key = sites.resolvePatientSite(p); });
+  patients = sites.filterBySite(patients, siteFilter);
   const requested = /^\d+$/.test(String(query.patient_id || '')) ? Number(query.patient_id) : null;
   let patient = requested ? patients.find((p) => p.id === requested) || null : null;
   if (!patient && patients.length) patient = patients[0];
@@ -143,7 +146,7 @@ async function buildOdontogramContext(query) {
 }
 
 async function renderChart(req, res, view, title) {
-  const ctx = await buildOdontogramContext(req.query);
+  const ctx = await buildOdontogramContext(req.query, res.locals.siteFilter);
   res.render(view, { title, ...ctx, extraScripts: ['/public/odontogram3d.js'] });
 }
 

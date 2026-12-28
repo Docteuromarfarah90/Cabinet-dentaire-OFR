@@ -18,6 +18,7 @@
       <span class="pill" style="background:<%= APPOINTMENT_TYPES[key].color %>"><%= APPOINTMENT_TYPES[key].label %></span>
     <% }) %>
   </div>
+  <div class="legend site-legend-inline"><span class="site-legend-ofr">■ Rouge = Cabinet OFR</span> · <span class="site-legend-garde">■ Noir = Garde-Côtes</span> · Site affiché : <strong><%= siteFilterLabel(siteFilter) %></strong></div>
 </section>
 
 <% if (view === 'mois') { %>
@@ -31,8 +32,9 @@
       <article class="card day-cell">
         <h3><a href="/agenda?vue=jour&date=<%= iso %>"><%= iso.slice(8) %></a></h3>
         <% items.forEach(function(a) { %>
-          <a class="cal-event" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
-            <%= formatTime(a.start_at, timezone) %> <%= a.last_name %>
+          <a class="cal-event <%= siteClass(a.site_key, 'site-event') %>" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
+            <%= formatTime(a.start_at, timezone) %> <%= a.first_name %> <%= a.last_name %><br>
+            <%- include('../partials/site-badge', { siteKey: a.site_key }) %>
           </a>
         <% }) %>
       </article>
@@ -49,10 +51,11 @@
       <article class="card">
         <h3><a href="/agenda?vue=jour&date=<%= iso %>"><%= formatDay(iso) %></a></h3>
         <% items.forEach(function(a) { %>
-          <a class="cal-event" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
+          <a class="cal-event <%= siteClass(a.site_key, 'site-event') %>" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
             <strong><%= formatTime(a.start_at, timezone) %></strong>
-            <%= a.last_name %> <%= a.first_name %><br>
-            <small><%= APPOINTMENT_TYPES[a.type].label %> · <%= APPOINTMENT_STATUSES[a.status] %></small>
+            <%= a.first_name %> <%= a.last_name %><br>
+            <small><%= APPOINTMENT_TYPES[a.type].label %> · <%= APPOINTMENT_STATUSES[a.status] %></small><br>
+            <%- include('../partials/site-badge', { siteKey: a.site_key }) %>
           </a>
         <% }) %>
       </article>
@@ -61,12 +64,13 @@
 <% } else { %>
   <section class="card">
     <table>
-      <thead><tr><th>Horaire</th><th>Patient</th><th>Type</th><th>Statut</th><th>Motif</th><th></th></tr></thead>
+      <thead><tr><th>Horaire</th><th>Patient</th><th>Site</th><th>Type</th><th>Statut</th><th>Motif</th><th></th></tr></thead>
       <tbody>
         <% appointments.forEach(function(a) { %>
-          <tr>
+          <tr class="<%= siteClass(a.site_key) %>">
             <td><%= formatTime(a.start_at, timezone) %> – <%= formatTime(a.end_at, timezone) %></td>
-            <td><a href="/patients/<%= a.patient_id %>"><%= a.last_name %> <%= a.first_name %></a></td>
+            <td><a href="/patients/<%= a.patient_id %>"><%= a.first_name %> <%= a.last_name %></a></td>
+            <td><%- include('../partials/site-badge', { siteKey: a.site_key }) %></td>
             <td><span class="pill" style="background:<%= APPOINTMENT_TYPES[a.type].color %>"><%= APPOINTMENT_TYPES[a.type].label %></span></td>
             <td><%= APPOINTMENT_STATUSES[a.status] %></td>
             <td><%= a.title || a.notes || '—' %></td>

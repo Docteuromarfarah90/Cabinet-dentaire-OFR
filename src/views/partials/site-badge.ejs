@@ -1,0 +1,2 @@
+<%# Badge de site : Rouge = Cabinet OFR · Noir = Garde-Côtes. Paramètre : siteKey %>
+<% if (siteKey === 'ofr') { %><span class="site-badge site-badge-ofr" title="Cabinet OFR (clinique privée)">Cabinet OFR</span><% } else if (siteKey === 'garde_cotes') { %><span class="site-badge site-badge-garde" title="Polyclinique de la Garde-Côtes — Stomatologie">Garde-Côtes</span><% } else { %><span class="site-badge site-badge-none">Site non précisé</span><% } %>

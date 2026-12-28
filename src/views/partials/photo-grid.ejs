@@ -4,7 +4,7 @@
 <% } else { %>
   <div class="photo-grid">
     <% photos.forEach(function(ph) { %>
-      <figure class="photo-card">
+      <figure class="photo-card <%= siteClass(ph.site_key, 'site-card') %>">
         <a href="/photos/<%= ph.id %>/image" target="_blank" rel="noopener" title="Ouvrir en taille réelle">
           <img src="/photos/<%= ph.id %>/image" alt="Photo buccale <%= PHOTO_CATEGORIES[ph.category] || ph.category %>" loading="lazy">
         </a>
@@ -14,7 +14,7 @@
             <span class="badge badge-stage badge-stage-<%= ph.stage %>"><%= PHOTO_STAGES[ph.stage] || ph.stage %></span>
           </div>
           <% if (photoShowPatient) { %>
-            <div><a href="/patients/<%= ph.patient_id %>#photos-buccales"><strong><%= ph.last_name %> <%= ph.first_name %></strong></a> <span class="muted"><%= ph.file_number %></span></div>
+            <div><a href="/patients/<%= ph.patient_id %>#photos-buccales"><strong><%= ph.first_name %> <%= ph.last_name %></strong></a> <span class="muted"><%= ph.file_number %></span> <%- include('site-badge', { siteKey: ph.site_key }) %></div>
           <% } %>
           <div class="muted"><%= formatDay(ph.taken_at) %><% if (ph.teeth) { %> · Dents <%= ph.teeth %><% } %></div>
           <% if (ph.notes) { %><p class="photo-notes"><%= ph.notes %></p><% } %>
