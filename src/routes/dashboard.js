@@ -4,12 +4,12 @@ const { wrapRouter } = require('../utils/asyncHandler');
 const {dashboardToday} = require('../services/stats');
 const {upcomingReminders} = require('../services/reminders');
 const {getDb} = require('../db');
-const {resolveAppointmentSite, resolvePatientSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
+const {resolveAppointmentSite, appointmentPatientSite, resolvePatientSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 router.get('/', async (req, res) => {
   const today = await dashboardToday(res.locals.timezone, res.locals.siteFilter);
   let reminders = await upcomingReminders();
-  reminders.forEach((r) => { r.site_key = resolveAppointmentSite(r); });
+  reminders.forEach((r) => { r.site_key = resolveAppointmentSite(r); r.patient_site_key = appointmentPatientSite(r); });
   reminders = filterBySite(reminders, res.locals.siteFilter);
   const unread = (await getDb().prepare('SELECT COUNT(*) AS n FROM notifications WHERE read_at IS NULL').get()).n;
   res.render('dashboard', {

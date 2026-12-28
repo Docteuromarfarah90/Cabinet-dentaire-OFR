@@ -108,6 +108,22 @@ function siteClass(key, prefix = 'site-row') {
   return '';
 }
 
+/** Nom en gras (font-weight 800) pour les patients de la Garde-Côtes Djiboutienne. */
+function patientNameClass(siteKey) {
+  return siteKey === SITE_GARDE ? 'patient-name patient-name-garde' : 'patient-name';
+}
+
+/** Appartenance du patient d'un rendez-vous (indépendante du site du rendez-vous). */
+function appointmentPatientSite(appointment) {
+  if (!appointment) return null;
+  return resolvePatientSite({
+    site: appointment.patient_site,
+    notes: appointment.patient_notes,
+    dental_history: appointment.patient_dental_history,
+    profession: appointment.patient_profession,
+  });
+}
+
 function normalizeSiteFilter(value) {
   const v = String(value || '').trim().toLowerCase();
   if (v === SITE_OFR || v === SITE_GARDE) return v;
@@ -178,5 +194,7 @@ module.exports = {
   filterBySite,
   siteFilterLabel,
   siteSwitchUrl,
+  patientNameClass,
+  appointmentPatientSite,
   prescriptionHeaderForSite,
 };

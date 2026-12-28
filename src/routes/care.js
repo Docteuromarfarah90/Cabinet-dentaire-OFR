@@ -2,7 +2,7 @@
 const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const {getDb} = require('../db');
-const {flash, nowIso, parseTeeth} = require('../utils/helpers');
+const {flash, nowIso, parseTeeth, resolvePatientSite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 router.get('/soins', async (req, res) => {
   const q = String(req.query.q || '').trim();
@@ -18,6 +18,7 @@ router.get('/soins', async (req, res) => {
 });
 router.get('/patients/:id/diagnostics/nouveau', async (req, res) => {
   const patient = await getDb().prepare('SELECT * FROM patients WHERE id = ?').get(req.params.id);
+  if (patient) patient.site_key = resolvePatientSite(patient);
   if (!patient) return res.status(404).render('error', {
     title: 'Introuvable',
     message: 'Patient introuvable.'
@@ -48,7 +49,7 @@ router.post('/patients/:id/diagnostics', async (req, res) => {
   return res.redirect(`/patients/${req.params.id}`);
 });
 router.get('/diagnostics/:id/modifier', async (req, res) => {
-  const diagnosis = await getDb().prepare(`SELECT d.*, c.code, c.label_fr, p.last_name, p.first_name, p.id AS patient_id
+  const diagnosis = await getDb().prepare(`SELECT d.*, c.code, c.label_fr, p.last_name, p.first_name, p.id AS patient_id, ${PATIENT_SITE_COLUMNS}
        FROM patient_diagnoses d
        JOIN icd10_codes c ON c.id = d.icd10_id
        JOIN patients p ON p.id = d.patient_id
@@ -63,7 +64,8 @@ router.get('/diagnostics/:id/modifier', async (req, res) => {
     patient: {
       id: diagnosis.patient_id,
       last_name: diagnosis.last_name,
-      first_name: diagnosis.first_name
+      first_name: diagnosis.first_name,
+      site_key: resolvePatientSite(diagnosis)
     },
     diagnosis,
     selectedActs

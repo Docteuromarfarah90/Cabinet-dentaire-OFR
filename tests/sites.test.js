@@ -82,6 +82,9 @@ describe('Sites Cabinet OFR (rouge) / Garde-Côtes (noir)', () => {
     assert.match(page.text, /site-badge site-badge-garde/);
     assert.match(page.text, /site-row-ofr/);
     assert.match(page.text, /site-row-garde/);
+    assert.match(page.text, /<span class="patient-name patient-name-garde">Mohamed Ambassa<\/span>/);
+    assert.match(page.text, /<span class="patient-name patient-name-garde">Kadar Ali Abdellahi<\/span>/);
+    assert.match(page.text, /<span class="patient-name">Omar Khair Abdi Mohamed<\/span>/);
   });
 
   it('filtre globalement par site et mémorise le choix en session', async () => {
@@ -101,6 +104,15 @@ describe('Sites Cabinet OFR (rouge) / Garde-Côtes (noir)', () => {
     assert.match(garde.text, /Mohamed Ambassa/);
     assert.doesNotMatch(garde.text, /Omar Khair Abdi Mohamed/);
     assert.match(garde.text, /site-event-garde/);
+    assert.match(garde.text, /patient-name-garde">Mohamed Ambassa/);
+    const detail = await agent.get(`/patients/${ids.garde}`);
+    assert.match(detail.text, /patient-name-garde">Mohamed Ambassa/);
+    const detailOfr = await agent.get(`/patients/${ids.ofr}`);
+    assert.match(detailOfr.text, /class="patient-name">Omar Khair Abdi Mohamed/);
+    const rxList = await agent.get('/ordonnances');
+    assert.match(rxList.text, /patient-name-garde">Mohamed Ambassa/);
+    const dashAll = await agent.get('/?');
+    assert.equal(dashAll.status, 200);
 
     const month = await agent.get('/agenda?vue=mois&date=2026-12-28');
     assert.doesNotMatch(month.text, /Omar Khair/);

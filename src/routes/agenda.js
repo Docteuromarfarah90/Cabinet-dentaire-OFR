@@ -2,7 +2,7 @@
 const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const {getDb} = require('../db');
-const {flash, nowIso, zonedLocalToUtcIso, toDateInput, addDays, normalizeSite, resolvePatientSite, resolveAppointmentSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
+const {flash, nowIso, zonedLocalToUtcIso, toDateInput, addDays, normalizeSite, appointmentPatientSite, resolvePatientSite, resolveAppointmentSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 
 async function siteForAppointment(patientId, requested, title, notes) {
   const chosen = normalizeSite(requested);
@@ -54,7 +54,7 @@ router.get('/agenda', async (req, res) => {
   const endLocal = addDays(new Date(`${startLocal}T00:00:00Z`), days).toISOString().slice(0, 10);
   const endIso = zonedLocalToUtcIso(`${endLocal}T00:00`, timezone);
   let appointments = await loadRange(startIso, endIso);
-  appointments.forEach((a) => { a.site_key = resolveAppointmentSite(a); });
+  appointments.forEach((a) => { a.site_key = resolveAppointmentSite(a); a.patient_site_key = appointmentPatientSite(a); });
   appointments = filterBySite(appointments, res.locals.siteFilter);
   const patients = decoratePatients(await getDb().prepare(PATIENT_CHOICES).all());
   res.render('agenda/index', {
@@ -162,7 +162,8 @@ router.get('/rappels', async (req, res) => {
        JOIN appointments a ON a.id = r.appointment_id
        ORDER BY r.created_at DESC LIMIT 200`).all();
   reminders.forEach((r) => {
-    r.site_key = resolveAppointmentSite({ site: r.site, title: r.title, notes: r.appointment_notes, patient_site: r.patient_site, patient_notes: r.patient_notes, patient_dental_history: r.patient_dental_history });
+    r.site_key = resolveAppointmentSite({ site: r.site, title: r.title, notes: r.appointment_notes, patient_site: r.patient_site, patient_notes: r.patient_notes, patient_dental_history: r.patient_dental_history, patient_profession: r.patient_profession });
+    r.patient_site_key = appointmentPatientSite(r);
   });
   reminders = filterBySite(reminders, res.locals.siteFilter);
   res.render('agenda/reminders', {

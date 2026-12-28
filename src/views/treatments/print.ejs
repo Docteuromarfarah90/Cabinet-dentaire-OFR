@@ -11,7 +11,7 @@
     <p><%= settings.clinic_phone %> · <%= settings.clinic_email %></p>
   </header>
   <h1>Devis / plan de traitement</h1>
-  <p><strong><%= plan.first_name %> <%= plan.last_name %></strong> <%- include('../partials/site-badge', { siteKey: plan.site_key }) %> · Dossier <%= plan.file_number %></p>
+  <p><strong><span class="<%= patientNameClass(plan.site_key) %>"><%= plan.first_name %> <%= plan.last_name %></span></strong> <%- include('../partials/site-badge', { siteKey: plan.site_key }) %> · Dossier <%= plan.file_number %></p>
   <p><%= fullAddress(plan) %></p>
   <p><%= formatPhone(plan.phone_country_code, plan.phone_number) %> · <%= plan.email %></p>
   <p><%= plan.title %> · <%= PLAN_CATEGORIES[plan.category] %> · <%= PLAN_STATUSES[plan.status] %></p>

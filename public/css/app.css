@@ -285,3 +285,9 @@ figure.photo-card.site-card-garde { border: 3px solid var(--site-garde); }
 .print-header.site-print-ofr pre { color: var(--site-ofr); }
 .print-header.site-print-garde pre { color: var(--site-garde); }
 @media (max-width: 700px) { .site-legend { margin-left: 0; width: 100%; } }
+
+/* Patients de la Garde-Côtes Djiboutienne : nom en gras partout */
+.patient-name { font-weight: 500; }
+.patient-name-garde { font-weight: 800; }
+strong .patient-name, h2 .patient-name { font-weight: inherit; }
+strong .patient-name-garde, h2 .patient-name-garde, b .patient-name-garde { font-weight: 800; }

@@ -166,7 +166,7 @@ async function loyalPatients(limit = 8, siteFilter = 'tous') {
        WHERE a.status = 'honore' AND a.deleted_at IS NULL AND p.file_number != 'EXT-SYNC'
        GROUP BY p.id
        ORDER BY visits DESC`).all();
-  return rows.filter((row) => keepPatient(row, siteFilter)).slice(0, limit).map(({ site, notes, dental_history, ...rest }) => rest);
+  return rows.filter((row) => keepPatient(row, siteFilter)).slice(0, limit).map((row) => ({ ...row, site_key: sites.resolvePatientSite(row) }));
 }
 async function revenueByActType(start, end, siteFilter = 'tous') {
   if (sites.normalizeSiteFilter(siteFilter) === 'tous') {
@@ -234,7 +234,7 @@ async function dashboardToday(timezone, siteFilter = 'tous') {
        FROM appointments a JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL AND a.start_at >= ? AND a.start_at < ?
        ORDER BY a.start_at`).all(start, end);
-  appointments.forEach((a) => { a.site_key = sites.resolveAppointmentSite(a); });
+  appointments.forEach((a) => { a.site_key = sites.resolveAppointmentSite(a); a.patient_site_key = sites.appointmentPatientSite(a); });
   appointments = sites.filterBySite(appointments, siteFilter);
   let newPatients = await getDb().prepare('SELECT * FROM patients WHERE created_at >= ? AND created_at < ? AND file_number != ? ORDER BY created_at DESC').all(start, end, 'EXT-SYNC');
   newPatients.forEach((p) => { p.site_key = sites.resolvePatientSite(p); });

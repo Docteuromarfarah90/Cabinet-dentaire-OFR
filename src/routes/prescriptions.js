@@ -42,6 +42,7 @@ router.get('/ordonnances', async (req, res) => {
 });
 router.get('/patients/:id/ordonnances/nouveau', async (req, res) => {
   const patient = await getDb().prepare('SELECT * FROM patients WHERE id = ?').get(req.params.id);
+  if (patient) patient.site_key = resolvePatientSite(patient);
   if (!patient) return res.status(404).render('error', {
     title: 'Introuvable',
     message: 'Patient introuvable.'

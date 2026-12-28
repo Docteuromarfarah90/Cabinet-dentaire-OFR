@@ -3,7 +3,7 @@
   <div class="card-head">
     <div>
       <h2><%= plan.title %></h2>
-      <p><a href="/patients/<%= plan.patient_id %>"><%= plan.first_name %> <%= plan.last_name %></a> <%- include('../partials/site-badge', { siteKey: plan.site_key }) %> · <%= PLAN_CATEGORIES[plan.category] %></p>
+      <p><a href="/patients/<%= plan.patient_id %>"><span class="<%= patientNameClass(plan.site_key) %>"><%= plan.first_name %> <%= plan.last_name %></span></a> <%- include('../partials/site-badge', { siteKey: plan.site_key }) %> · <%= PLAN_CATEGORIES[plan.category] %></p>
     </div>
     <div class="actions">
       <a class="btn" href="/traitements/<%= plan.id %>/imprimer">Imprimer le devis</a>

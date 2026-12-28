@@ -24,7 +24,7 @@
         <% today.appointments.forEach(function(rdv) { %>
           <tr class="<%= siteClass(rdv.site_key) %>">
             <td><%= formatTime(rdv.start_at, timezone) %> – <%= formatTime(rdv.end_at, timezone) %></td>
-            <td><a href="/patients/<%= rdv.patient_id %>"><%= rdv.first_name %> <%= rdv.last_name %></a></td>
+            <td><a href="/patients/<%= rdv.patient_id %>"><span class="<%= patientNameClass(rdv.patient_site_key || rdv.site_key) %>"><%= rdv.first_name %> <%= rdv.last_name %></span></a></td>
             <td><%- include('partials/site-badge', { siteKey: rdv.site_key }) %></td>
             <td><span class="pillstyle="background:<%= APPOINTMENT_TYPES[rdv.type].color %>"><%= APPOINTMENT_TYPES[rdv.type].label %></span></td>
             <td><%= APPOINTMENT_STATUSES[rdv.status] %></td>
@@ -43,7 +43,7 @@
     <% if (!today.newPatients.length) { %><p class="muted">Aucun nouveau dossier aujourd’hui.</p><% } %>
     <ul class="plain-list">
       <% today.newPatients.forEach(function(p) { %>
-        <li class="<%= siteClass(p.site_key) %>"><a href="/patients/<%= p.id %>"><%= p.first_name %> <%= p.last_name %></a> · <%= p.file_number %> <%- include('partials/site-badge', { siteKey: p.site_key }) %></li>
+        <li class="<%= siteClass(p.site_key) %>"><a href="/patients/<%= p.id %>"><span class="<%= patientNameClass(p.site_key) %>"><%= p.first_name %> <%= p.last_name %></span></a> · <%= p.file_number %> <%- include('partials/site-badge', { siteKey: p.site_key }) %></li>
       <% }) %>
     </ul>
   </article>
@@ -52,7 +52,7 @@
     <ul class="plain-list">
       <% reminders.forEach(function(rdv) { %>
         <li>
-          <span class="<%= siteClass(rdv.site_key) %>"><%= formatDateTime(rdv.start_at, timezone) %> — <%= rdv.first_name %> <%= rdv.last_name %> <%- include('partials/site-badge', { siteKey: rdv.site_key }) %></span>
+          <span class="<%= siteClass(rdv.site_key) %>"><%= formatDateTime(rdv.start_at, timezone) %> — <span class="<%= patientNameClass(rdv.patient_site_key || rdv.site_key) %>"><%= rdv.first_name %> <%= rdv.last_name %></span> <%- include('partials/site-badge', { siteKey: rdv.site_key }) %></span>
           <form method="post" action="/agenda/<%= rdv.id %>/rappel" class="inline-form">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button class="btn btn-small" type="submit">Envoyer</button>

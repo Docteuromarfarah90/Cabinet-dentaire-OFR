@@ -11,7 +11,7 @@
   </header>
   <h1>Reçu <%= receipt.number %></h1>
   <p>Facture <%= receipt.invoice_number %></p>
-  <p><strong><%= receipt.first_name %> <%= receipt.last_name %></strong> <%- include('../partials/site-badge', { siteKey: receipt.site_key }) %> · <%= receipt.file_number %></p>
+  <p><strong><span class="<%= patientNameClass(receipt.site_key) %>"><%= receipt.first_name %> <%= receipt.last_name %></span></strong> <%- include('../partials/site-badge', { siteKey: receipt.site_key }) %> · <%= receipt.file_number %></p>
   <p><%= fullAddress(receipt) %></p>
   <p>Montant reçu : <strong><%= money(receipt.amount, currency) %></strong></p>
   <p>Mode : <%= PAYMENT_METHODS[receipt.method] %></p>

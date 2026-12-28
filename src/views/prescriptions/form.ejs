@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <form class="card" method="post" action="<%= action %>">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <p>Patient : <strong><%= patient.first_name %> <%= patient.last_name %></strong></p>
+  <p>Patient : <strong><span class="<%= patientNameClass(patient.site_key) %>"><%= patient.first_name %> <%= patient.last_name %></span></strong></p>
   <% if (patient.allergies) { %><div class="alert-banner">Allergies : <%= patient.allergies %></div><% } %>
   <% if (!prescription.id) { %>
     <p>Modèles :

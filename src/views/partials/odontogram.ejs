@@ -6,7 +6,7 @@
       <p class="muted">Bouche 3D interactive : faites glisser pour tourner, touchez une dent pour noter son état et une observation clinique.</p>
     </div>
     <% if (patient) { %>
-      <a class="btn" href="/patients/<%= patient.id %>">Fiche de <%= patient.first_name %> <%= patient.last_name %></a> <%- include('site-badge', { siteKey: patient.site_key }) %>
+      <a class="btn" href="/patients/<%= patient.id %>">Fiche de <span class="<%= patientNameClass(patient.site_key) %>"><%= patient.first_name %> <%= patient.last_name %></span></a> <%- include('site-badge', { siteKey: patient.site_key }) %>
     <% } %>
   </div>
 
@@ -53,7 +53,7 @@
           <div class="fdi-poster">
             <div class="fdi-poster-head">
               <strong><%= settings.practitioner_name %></strong>
-              <span>Schéma dentaire FDI<% if (patient) { %> — <%= patient.first_name %> <%= patient.last_name %> (<%= patient.file_number %>)<% } %></span>
+              <span>Schéma dentaire FDI<% if (patient) { %> — <span class="<%= patientNameClass(patient.site_key) %>"><%= patient.first_name %> <%= patient.last_name %></span> (<%= patient.file_number %>)<% } %></span>
               <span class="muted">Imprimé le <%= formatDay(new Date().toISOString()) %></span>
             </div>
             <% const QUADRANTS = [

@@ -12,7 +12,7 @@
       <a class="btn" href="/ordonnances/<%= prescription.id %>/imprimer?format=a5">Imprimer A5</a>
     </div>
   </div>
-  <p><%= prescription.first_name %> <%= prescription.last_name %> <%- include('../partials/site-badge', { siteKey: prescription.site_key }) %> · <%= fullAddress(prescription) %></p>
+  <p><span class="<%= patientNameClass(prescription.site_key) %>"><%= prescription.first_name %> <%= prescription.last_name %></span> <%- include('../partials/site-badge', { siteKey: prescription.site_key }) %> · <%= fullAddress(prescription) %></p>
   <ul>
     <% prescription.items.forEach(function(item) { %>
       <li><strong><%= item.medication %></strong> — <%= item.dosage %> — <%= item.duration %><br><small><%= item.instructions %></small></li>

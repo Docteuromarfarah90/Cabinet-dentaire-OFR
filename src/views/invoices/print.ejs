@@ -12,7 +12,7 @@
   </header>
   <h1>Facture <%= invoice.number %></h1>
   <p>Date : <%= formatDay(invoice.issue_date) %></p>
-  <p><strong><%= invoice.first_name %> <%= invoice.last_name %></strong> <%- include('../partials/site-badge', { siteKey: invoice.site_key }) %> · <%= invoice.file_number %></p>
+  <p><strong><span class="<%= patientNameClass(invoice.site_key) %>"><%= invoice.first_name %> <%= invoice.last_name %></span></strong> <%- include('../partials/site-badge', { siteKey: invoice.site_key }) %> · <%= invoice.file_number %></p>
   <p><%= fullAddress(invoice) %></p>
   <p><%= formatPhone(invoice.phone_country_code, invoice.phone_number) %> · <%= invoice.email %></p>
   <table>

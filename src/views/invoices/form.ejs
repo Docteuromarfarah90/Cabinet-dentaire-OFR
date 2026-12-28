@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <form class="card" method="post" action="/patients/<%= patient.id %>/factures">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <p>Patient : <strong><%= patient.first_name %> <%= patient.last_name %></strong></p>
+  <p>Patient : <strong><span class="<%= patientNameClass(patient.site_key) %>"><%= patient.first_name %> <%= patient.last_name %></span></strong></p>
   <label>Date <input type="date" name="issue_date" value="<%= new Date().toISOString().slice(0,10) %>"></label>
   <label>Plan de traitement
     <select name="treatment_plan_id">
