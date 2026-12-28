@@ -259,6 +259,31 @@ async function ensureSiteColumns(database) {
   }
 }
 
+
+// Registre des reçus : table autonome, sans lien avec les fiches patients.
+async function ensureReceiptLedger(database) {
+  await database.exec(`CREATE TABLE IF NOT EXISTS receipt_ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  receipt_date TEXT NOT NULL,
+  receipt_number TEXT NOT NULL,
+  patient_name TEXT NOT NULL,
+  consultation TEXT DEFAULT '',
+  examen TEXT DEFAULT '',
+  imagerie TEXT DEFAULT '',
+  amount_djf INTEGER NOT NULL DEFAULT 0,
+  practitioner TEXT NOT NULL DEFAULT 'Dr Omar',
+  status TEXT NOT NULL DEFAULT 'regle',
+  notes TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`);
+  await ensureColumn(database, 'receipt_ledger', 'consultation', "TEXT DEFAULT ''");
+  await ensureColumn(database, 'receipt_ledger', 'examen', "TEXT DEFAULT ''");
+  await ensureColumn(database, 'receipt_ledger', 'imagerie', "TEXT DEFAULT ''");
+  await database.exec('CREATE INDEX IF NOT EXISTS idx_receipt_ledger_date ON receipt_ledger (receipt_date)');
+  await database.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_receipt_ledger_dedupe ON receipt_ledger (receipt_number, patient_name, receipt_date)');
+}
+
 async function migrate(database = getDb()) {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   await database.exec(schema);
@@ -274,6 +299,7 @@ async function migrate(database = getDb()) {
   }
   await ensureRadiographStorage(database);
   await ensureSiteColumns(database);
+  await ensureReceiptLedger(database);
   return database;
 }
 
@@ -284,6 +310,7 @@ module.exports = {
   openDatabase,
   migrate,
   ensureSiteColumns,
+  ensureReceiptLedger,
   get currentPath() {
     return currentPath;
   },

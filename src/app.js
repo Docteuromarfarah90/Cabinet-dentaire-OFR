@@ -106,6 +106,7 @@ async function createApp() {
   app.use(require('./routes/photos'));
   app.use(require('./routes/odontogram'));
   app.use(require('./routes/prescriptions'));
+  app.use(require('./routes/receiptLedger'));
   app.use(require('./routes/invoices'));
   app.use(require('./routes/stats'));
   app.use(require('./routes/settings'));

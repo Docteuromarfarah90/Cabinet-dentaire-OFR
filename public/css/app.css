@@ -291,3 +291,25 @@ figure.photo-card.site-card-garde { border: 3px solid var(--site-garde); }
 .patient-name-garde { font-weight: 800; }
 strong .patient-name, h2 .patient-name { font-weight: inherit; }
 strong .patient-name-garde, h2 .patient-name-garde, b .patient-name-garde { font-weight: 800; }
+
+/* Registre des reçus */
+.ledger-add-form { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.7rem; align-items: end; margin-top: 0.5rem; }
+.ledger-add-submit { display: flex; align-items: end; }
+.ledger-filters { display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: end; margin-bottom: 0.8rem; }
+.ledger-filters label { min-width: 180px; }
+.ledger-table th, .ledger-table td { white-space: nowrap; }
+.ledger-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ledger-badge-paid { background: #d6efe3; color: #1d6a48; font-weight: 600; }
+.ledger-badge-due { background: #fde3c4; color: #9a4d00; font-weight: 600; }
+.ledger-stat-paid { color: #1d6a48; }
+.ledger-stat-due { color: #b35c00; }
+.ledger-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.ledger-actions form { margin: 0; }
+.ledger-print-title { display: none; }
+@media (max-width: 980px) { .ledger-add-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .ledger-add-form { grid-template-columns: 1fr; } }
+@media print {
+  .no-print, .site-switcher, .flash { display: none !important; }
+  .ledger-print-title { display: block; }
+  .ledger-table th, .ledger-table td { white-space: normal; }
+}

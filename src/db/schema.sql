@@ -373,3 +373,23 @@ CREATE TABLE IF NOT EXISTS tooth_records (
 );
 
 CREATE INDEX IF NOT EXISTS idx_tooth_records_patient ON tooth_records (patient_id);
+
+-- Registre des reçus : liste indépendante des fiches patients (aucune clé étrangère vers patients)
+CREATE TABLE IF NOT EXISTS receipt_ledger (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  receipt_date TEXT NOT NULL,
+  receipt_number TEXT NOT NULL,
+  patient_name TEXT NOT NULL,
+  consultation TEXT DEFAULT '',
+  examen TEXT DEFAULT '',
+  imagerie TEXT DEFAULT '',
+  amount_djf INTEGER NOT NULL DEFAULT 0,
+  practitioner TEXT NOT NULL DEFAULT 'Dr Omar',
+  status TEXT NOT NULL DEFAULT 'regle',
+  notes TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_receipt_ledger_date ON receipt_ledger (receipt_date);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_receipt_ledger_dedupe ON receipt_ledger (receipt_number, patient_name, receipt_date);
