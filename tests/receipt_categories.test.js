@@ -61,10 +61,10 @@ describe('Catégories nouveaux et anciens reçus', () => {
     assert.match(page.text, /<input type="hidden" name="category" value="nouveau">/);
     assert.match(old.text, /<input type="hidden" name="category" value="ancien">/);
     assert.match(page.text, /href="\/recus" class="nav-billing-purple active"/);
-    assert.match(page.text, /href="\/recus\/anciens" class="nav-billing-old ">Privé Garde-Côtes \(anciens\)</);
+    assert.match(page.text, /href="\/recus\/anciens" class="nav-billing-old ">Privé Garde-Côtes 2026 \(anciens\)</);
     assert.match(old.text, /href="\/recus" class="nav-billing-purple "/);
     assert.match(old.text, /href="\/recus\/anciens" class="nav-billing-old active"/);
-    assert.match(old.text, /<h1>Privé Garde-Côtes — Anciens reçus enregistrés<\/h1>/);
+    assert.match(old.text, /<h1>Privé Garde-Côtes 2026 — Anciens reçus enregistrés<\/h1>/);
     assert.match(old.text, /<body class="old-ledger-page">/);
     assert.doesNotMatch(old.text, /class="[^"]*billing-garde/);
   });

@@ -26,7 +26,7 @@ function backUrl(req, category) {
 // Deux pages autonomes, séparées des patients et de la facturation.
 for (const category of ['nouveau', 'ancien']) {
   const base = basePath(category);
-  const title = category === 'ancien' ? 'Privé Garde-Côtes — Anciens reçus enregistrés' : 'Privé Garde-Côtes';
+  const title = category === 'ancien' ? 'Privé Garde-Côtes 2026 — Anciens reçus enregistrés' : 'Privé Garde-Côtes 2026';
 
   router.get(base, async (req, res) => {
     const { rows, months, summary, filters } = await ledger.listReceipts(getDb(), req.query, category);

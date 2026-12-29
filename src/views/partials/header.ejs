@@ -28,8 +28,8 @@
         <a href="/odontogramme" class="<%= currentPath.startsWith('/odontogramme') ? 'active' : '' %>">Schéma 3D FDI</a>
         <a href="/ordonnances" class="<%= currentPath.startsWith('/ordonnances') ? 'active' : '' %>">Ordonnances</a>
         <a href="/factures" class="<%= currentPath.startsWith('/factures') || /^\/recus\/\d+/.test(currentPath) ? 'active' : '' %>">Facturation</a>
-        <a href="/recus" class="nav-billing-purple <%= currentPath === '/recus' || currentPath === '/recus/export.csv' ? 'active' : '' %>">Privé Garde-Côtes</a>
-        <a href="/recus/anciens" class="nav-billing-old <%= currentPath === '/recus/anciens' || currentPath.startsWith('/recus/anciens/') ? 'active' : '' %>">Privé Garde-Côtes (anciens)</a>
+        <a href="/recus" class="nav-billing-purple <%= currentPath === '/recus' || currentPath === '/recus/export.csv' ? 'active' : '' %>">Privé Garde-Côtes 2026</a>
+        <a href="/recus/anciens" class="nav-billing-old <%= currentPath === '/recus/anciens' || currentPath.startsWith('/recus/anciens/') ? 'active' : '' %>">Privé Garde-Côtes 2026 (anciens)</a>
         <a href="/statistiques" class="<%= currentPath.startsWith('/statistiques') ? 'active' : '' %>">Statistiques</a>
         <a href="/rappels" class="<%= currentPath.startsWith('/rappels') ? 'active' : '' %>">Rappels</a>
         <a href="/notifications">Notifications</a>

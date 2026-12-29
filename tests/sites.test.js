@@ -223,7 +223,7 @@ describe('Sites Cabinet OFR (rouge) / Garde-Côtes (noir)', () => {
     const ledger = await agent.get('/recus');
     assert.match(ledger.text, /topbar billing-purple-topbar/);
     assert.match(ledger.text, /<section class="card ledger-intro no-print billing-garde">/);
-    assert.match(patient.text, /href="\/recus" class="nav-billing-purple [^"]*">Privé Garde-Côtes</);
+    assert.match(patient.text, /href="\/recus" class="nav-billing-purple [^"]*">Privé Garde-Côtes 2026</);
     const css = fs.readFileSync(path.join(__dirname, '../public/css/app.css'), 'utf8');
     assert.match(css, /--billing-purple: #6d28d9;/);
     assert.match(css, /--site-ofr: #c62828; --site-garde: #111827;/);
