@@ -1,0 +1,195 @@
+<%- include('../partials/header') %>
+<%
+  const st = statistics;
+  const f = st.f;
+  const n = (v) => new Intl.NumberFormat('fr-FR').format(Number(v || 0));
+  const djf = (v) => n(v) + ' DJF';
+  const receipts = (v) => v + (v > 1 ? ' reçus' : ' reçu');
+  const signed = (v) => v === null ? 'Non calculable (période précédente à zéro)' : (v > 0 ? '+' : '') + new Intl.NumberFormat('fr-FR').format(v) + ' %';
+  const maxMonth = Math.max(0, ...st.monthRows.map((m) => m.total));
+  const rubrique = f.rubrique !== 'toutes' ? f.rubrique : '';
+%>
+<div class="rs-page">
+<section class="card no-print rs-filters">
+  <div class="card-head">
+    <div>
+      <h2>Privé Garde-Côtes — facturation par date</h2>
+      <p class="muted">Calculé à partir des reçus privés actuels, séparément des fiches patients. <a href="/recus/comparaison">Rechercher et comparer les années</a></p>
+    </div>
+    <button class="btn" type="button" onclick="window.print()">Imprimer</button>
+  </div>
+
+  <nav class="rs-links" aria-label="Choisir une année">
+    <% st.yearLinks.forEach(function(l) { %>
+      <a class="btn <%= l.active ? 'rs-active' : '' %>" href="<%= l.href %>" <%= l.active ? 'aria-current="true"' : '' %>><%= l.label %></a>
+    <% }); %>
+  </nav>
+
+  <form method="get" action="/recus/statistiques" class="ledger-filters">
+    <% if (rubrique) { %><input type="hidden" name="rubrique" value="<%= rubrique %>"><% } %>
+    <label>Du <input type="date" name="du" value="<%= f.du %>" min="1900-01-01" max="9998-12-31"></label>
+    <label>Au <input type="date" name="au" value="<%= f.au %>" min="1900-01-01" max="9998-12-31"></label>
+    <button class="btn btn-primary rs-primary" type="submit">Afficher la période</button>
+  </form>
+
+  <div class="rs-shortcuts">
+    <span><strong>Raccourcis :</strong></span>
+    <% [['jour','Aujourd’hui'],['semaine','Cette semaine'],['mois','Ce mois'],['annee','Cette année']].forEach(function(p) { %>
+      <a class="btn btn-small" href="/recus/statistiques?<%= new URLSearchParams({ periode: p[0], ref: st.today, ...(rubrique ? { rubrique } : {}) }).toString() %>"><%= p[1] %></a>
+    <% }); %>
+  </div>
+  <details class="rs-other-period">
+    <summary>Choisir un autre jour, une autre semaine, un autre mois ou une autre année</summary>
+    <form method="get" action="/recus/statistiques" class="ledger-filters">
+      <% if (rubrique) { %><input type="hidden" name="rubrique" value="<%= rubrique %>"><% } %>
+      <label>Date de référence <input type="date" name="ref" required value="<%= f.du || st.today %>" min="1900-01-01" max="9998-12-31"></label>
+      <% [['jour','Jour'],['semaine','Semaine'],['mois','Mois'],['annee','Année']].forEach(function(p) { %>
+        <button class="btn" type="submit" name="periode" value="<%= p[0] %>"><%= p[1] %></button>
+      <% }); %>
+    </form>
+  </details>
+
+  <% if (st.show2026) { %>
+    <nav class="rs-links" aria-label="Rubrique 2026">
+      <strong>Rubrique 2026 :</strong>
+      <% st.categoryLinks.forEach(function(l) { %>
+        <a class="btn btn-small rs-cat-<%= l.key %> <%= l.active ? 'rs-selected' : '' %>" href="<%= l.href %>" <%= l.active ? 'aria-current="true"' : '' %>><%= l.active ? '✓ ' : '' %><%= l.label %></a>
+      <% }); %>
+    </nav>
+    <% if (rubrique && f.annee !== '2026') { %><p class="muted">Ce filtre s’applique uniquement aux reçus de 2026 ; les autres années restent incluses.</p><% } %>
+  <% } %>
+</section>
+
+<% if (f.errors.length) { %>
+  <section class="card" role="alert"><p class="rs-error"><%= [...new Set(f.errors)].join(' ') %></p></section>
+<% } else { %>
+<section class="card rs-period">
+  <div class="card-head">
+    <div>
+      <h2 id="rs-period"><%= st.label %></h2>
+      <p class="muted">Toutes les données ci-dessous concernent cette période, dates de début et de fin incluses.</p>
+    </div>
+    <div class="actions no-print">
+      <% if (st.previousHref) { %><a class="btn btn-small" href="<%= st.previousHref %>">← Période précédente</a><% } %>
+      <% if (st.nextHref) { %><a class="btn btn-small" href="<%= st.nextHref %>">Période suivante →</a><% } %>
+    </div>
+  </div>
+  <% if (st.previous) { %>
+    <p id="rs-change"><strong>Évolution</strong> par rapport à la période précédente (du <%= formatDay(st.previous.du) %> au <%= formatDay(st.previous.au) %>) :
+      montant <strong><%= signed(st.previous.totalChange) %></strong> (auparavant <%= djf(st.previous.total) %>) ;
+      nombre de reçus <strong><%= signed(st.previous.countChange) %></strong> (auparavant <%= st.previous.count %>).
+    </p>
+    <% if (!st.previous.count) { %><p class="muted">Aucun reçu n’est enregistré pour la période de comparaison.</p><% } %>
+  <% } else { %>
+    <p class="muted">Choisissez une date de début et une date de fin pour comparer avec la période précédente.</p>
+  <% } %>
+  <% if (st.undatedExcluded) { %>
+    <p class="muted"><%= receipts(st.undatedExcluded) %> sans date exclu(s) de cette plage de dates. Ils sont inclus dans leur année complète et dans « Toutes les années ».</p>
+  <% } %>
+</section>
+
+<section class="grid stats-grid rs-kpis">
+  <div class="card"><p class="muted">Total</p><p class="stat" id="rs-total"><%= djf(st.summary.total) %></p></div>
+  <div class="card"><p class="muted">Nombre de reçus</p><p class="stat" id="rs-count"><%= st.summary.count %></p></div>
+  <div class="card"><p class="muted">Moyenne par reçu</p><p class="stat" id="rs-average"><%= djf(st.summary.average) %></p></div>
+  <div class="card"><p class="muted">Personnes distinctes (approx.)</p><p class="stat" id="rs-people"><%= st.summary.people %></p></div>
+</section>
+<% if (st.summary.due) { %>
+  <p class="muted">Total comprenant <%= djf(st.summary.paid) %> réglés et <%= djf(st.summary.due) %> à encaisser.</p>
+<% } %>
+
+<section class="grid two-col">
+  <div class="card" id="rs-revenue">
+    <h2>Évolution des montants</h2>
+    <p class="muted">Montant en DJF par <%= st.timeline.unit === 'jour' ? 'jour' : st.timeline.unit === 'mois' ? 'mois' : 'année' %>.</p>
+    <%- charts.lineChart(st.timeline.points, 'total', 'Évolution des montants dans le temps') %>
+  </div>
+  <div class="card" id="rs-counts">
+    <h2>Évolution du nombre de reçus</h2>
+    <p class="muted">Nombre de reçus par <%= st.timeline.unit === 'jour' ? 'jour' : st.timeline.unit === 'mois' ? 'mois' : 'année' %>.</p>
+    <%- charts.lineChart(st.timeline.points, 'count', 'Évolution du nombre de reçus dans le temps') %>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Par mois</h2>
+  <div class="rs-bars" id="rs-months">
+    <% if (!st.monthRows.length) { %><p class="muted">Aucun reçu pour cette période.</p><% } %>
+    <% st.monthRows.forEach(function(m) { %>
+      <div class="rs-bar-row">
+        <span><%= m.label %></span>
+        <div class="rs-track" aria-hidden="true"><div style="width: <%= maxMonth ? (m.total / maxMonth * 100).toFixed(2) : 0 %>%"></div></div>
+        <span class="rs-bar-value"><strong><%= djf(m.total) %></strong> · <%= receipts(m.count) %></span>
+      </div>
+    <% }); %>
+  </div>
+</section>
+
+<section class="grid two-col">
+  <% [
+    ['rs-care', 'Par type de soin', st.careRows],
+    ['rs-amounts', 'Par montant', st.amountRows],
+    ['rs-sections', 'Par rubrique', st.sectionRows]
+  ].forEach(function(c) { %>
+    <div class="card" id="<%= c[0] %>">
+      <h2><%= c[1] %></h2>
+      <p class="muted">Pourcentages du montant total de la période.</p>
+      <%- charts.donut(c[2], c[1]) %>
+      <% if (c[0] === 'rs-care') { %><p class="muted rs-note">Regroupement indicatif : chaque reçu est classé dans une seule catégorie. Les libellés génériques « Service dentaire » sont comptés comme non précisés.</p><% } %>
+    </div>
+  <% }); %>
+</section>
+
+<section class="card">
+  <h2>Totaux par date</h2>
+  <p class="muted">Ordre chronologique. Cliquez sur une date pour afficher uniquement cette journée.</p>
+  <div class="rs-table-scroll">
+    <table class="rs-table" id="rs-days">
+      <thead><tr><th>Date</th><th class="num">Reçus</th><th class="num">Total (DJF)</th></tr></thead>
+      <tbody>
+        <% if (!st.dayRows.length) { %><tr><td colspan="3">Aucun reçu pour cette période.</td></tr><% } %>
+        <% st.dayRows.forEach(function(d) { %>
+          <tr>
+            <td><% if (d.key) { %><a href="<%= st.dayLinks[d.key] %>"><%= formatDay(d.key) %></a><% } else { %>Sans date<% } %></td>
+            <td class="num"><%= d.count %></td>
+            <td class="num"><%= n(d.total) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+      <tfoot><tr><th>Total</th><th class="num"><%= st.summary.count %></th><th class="num"><%= n(st.summary.total) %></th></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Personnes ayant les montants les plus élevés</h2>
+  <p class="muted">Le nombre de personnes est approximatif : les noms sont rapprochés sans tenir compte des accents, des majuscules, des grades et des notes entre parenthèses. Deux personnes homonymes ou des orthographes différentes restent possibles.</p>
+  <div>
+    <table class="rs-table" id="rs-top">
+      <thead><tr><th>Nom</th><th class="num">Reçus</th><th class="num">Total (DJF)</th></tr></thead>
+      <tbody>
+        <% if (!st.people.length) { %><tr><td colspan="3">Aucun reçu pour cette période.</td></tr><% } %>
+        <% st.people.slice(0, 10).forEach(function(p) { %>
+          <tr><td><% if (p.bold) { %><strong><%= p.name %></strong><% } else { %><%= p.name %><% } %></td><td class="num"><%= p.count %></td><td class="num"><%= n(p.total) %></td></tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+  <% if (st.people.length > 10) { %>
+    <details>
+      <summary>Afficher les <%= st.people.length - 10 %> autres personnes</summary>
+      <table class="rs-table">
+        <thead><tr><th>Nom</th><th class="num">Reçus</th><th class="num">Total (DJF)</th></tr></thead>
+        <tbody>
+          <% st.people.slice(10).forEach(function(p) { %>
+            <tr><td><% if (p.bold) { %><strong><%= p.name %></strong><% } else { %><%= p.name %><% } %></td><td class="num"><%= p.count %></td><td class="num"><%= n(p.total) %></td></tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </details>
+  <% } %>
+</section>
+<% } %>
+<p class="no-print"><a href="/recus/comparaison">Rechercher un reçu et comparer les années →</a></p>
+</div>
+<%- include('../partials/footer') %>

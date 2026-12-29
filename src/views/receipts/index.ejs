@@ -21,6 +21,7 @@
     <div class="actions">
       <a class="btn btn-primary" href="<%= basePath %>/export.csv<%= exportQs ? '?' + exportQs : '' %>">Exporter Excel / CSV</a>
       <a class="btn" href="/recus/comparaison">Rechercher et comparer les années</a>
+      <a class="btn" href="/recus/statistiques?annee=<%= section.year %><%= category === 'nouveau' ? '&amp;rubrique=violet' : category === 'ancien' ? '&amp;rubrique=jaune' : '' %>">Statistiques facturation</a>
       <button class="btn" type="button" onclick="window.print()">Imprimer le tableau</button>
     </div>
   </div>

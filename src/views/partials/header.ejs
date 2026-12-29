@@ -35,6 +35,8 @@
         <% ledgerSections.filter(function(s) { return s.table === 'receipt_ledger_years'; }).forEach(function(s) { %>
           <a href="<%= s.path %>" class="nav-ledger-year <%= currentPath === s.path || currentPath.startsWith(s.path + '/') ? 'active' : '' %>" style="--year-color: <%= s.color %>; --year-soft: <%= s.soft %>;"><%= s.menu %></a>
         <% }); %>
+        <div class="rs-nav-heading">Facturation — statistiques</div>
+        <a href="/recus/statistiques" class="nav-billing-purple <%= currentPath === '/recus/statistiques' ? 'active' : '' %>">Statistiques facturation</a>
         <a href="/statistiques" class="<%= currentPath.startsWith('/statistiques') ? 'active' : '' %>">Statistiques</a>
         <a href="/rappels" class="<%= currentPath.startsWith('/rappels') ? 'active' : '' %>">Rappels</a>
         <a href="/notifications">Notifications</a>

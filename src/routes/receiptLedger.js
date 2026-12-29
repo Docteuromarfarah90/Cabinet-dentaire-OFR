@@ -39,6 +39,16 @@ router.get('/recus/comparaison', async (req, res) => {
   });
 });
 
+router.get('/recus/statistiques', async (req, res) => {
+  const statistics = await require('../services/receiptStatistics').getStatistics(getDb(), req.query);
+  res.setHeader('Cache-Control', 'no-store');
+  res.status(statistics.f.errors.length ? 400 : 200).render('receipts/statistics', {
+    title: 'Statistiques facturation',
+    statistics,
+    charts: require('../services/receiptCharts'),
+  });
+});
+
 // Pages autonomes par année, séparées des patients et de la facturation.
 for (const section of SECTIONS) {
   const category = section.key;

@@ -11,6 +11,7 @@
       <a class="btn ledger-year-link" href="<%= s.path %>" style="--year-color: <%= s.color %>;"><%= s.menu %></a>
     <% }); %>
   </div>
+  <p><a class="btn" href="/recus/statistiques">Statistiques facturation</a></p>
   <form method="get" action="/recus/comparaison" class="ledger-filters">
     <label>Recherche dans toutes les années
       <input type="search" name="q" value="<%= comparison.q %>" placeholder="Nom ou N° de reçu">

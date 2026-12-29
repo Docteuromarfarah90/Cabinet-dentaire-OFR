@@ -453,3 +453,70 @@ a.btn.ledger-year-link { background: var(--year-color); border-color: var(--year
 @media print {
   .ledger-year, .ledger-year *, .ledger-year-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Statistiques de facturation des reçus privés */
+.sidebar .rs-nav-heading {
+  margin: 0.8rem 0.5rem 0.2rem; padding-top: 0.8rem;
+  border-top: 1px solid rgba(255,255,255,0.2);
+  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.85;
+}
+.rs-page { display: grid; gap: 1rem; min-width: 0; }
+.rs-page > *, .rs-page .grid > * { min-width: 0; }
+.rs-page h2 { color: #6d28d9; }
+.rs-filters { border-top: 4px solid #6d28d9; }
+.rs-links, .rs-shortcuts { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.9rem 0 0; }
+.rs-filters .ledger-filters { margin: 1rem 0 0; }
+.rs-page a.rs-active, .rs-page button.rs-primary { background: #6d28d9; border-color: #6d28d9; color: #fff; font-weight: 700; }
+.rs-page a.rs-cat-violet { background: #6d28d9; color: #fff; border-color: #6d28d9; }
+.rs-page a.rs-cat-jaune { background: #facc15; color: #1f2937; border-color: #ca8a04; }
+.rs-page a.rs-selected { outline: 3px solid #1f2937; outline-offset: 1px; font-weight: 700; }
+.rs-other-period { margin-top: 0.8rem; }
+.rs-page summary { cursor: pointer; color: #6d28d9; font-weight: 600; padding: 0.3rem 0; }
+.rs-kpis .stat { color: #6d28d9; overflow-wrap: anywhere; }
+.rs-page svg { display: block; width: 100%; height: auto; }
+.rs-page .rs-mobile { display: none; }
+.rs-bars { display: grid; gap: 0.65rem; }
+.rs-bar-row { display: grid; grid-template-columns: 140px minmax(0, 1fr) 200px; gap: 0.7rem; align-items: center; }
+.rs-track { height: 14px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.rs-track > div { height: 100%; background: #6d28d9; border-radius: 999px; }
+.rs-bar-value { text-align: right; font-size: 0.9rem; }
+.rs-table { table-layout: fixed; }
+.rs-table th, .rs-table td { overflow-wrap: anywhere; }
+.rs-table .num { text-align: right; }
+.rs-table thead th { background: #f3e8ff; color: #6d28d9; }
+.rs-table tfoot th { background: #f3e8ff; }
+#rs-days th:nth-child(2) { width: 22%; }
+#rs-days th:nth-child(3) { width: 35%; }
+.rs-table-scroll { max-width: 100%; }
+.rs-pie { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: center; }
+.rs-page .rs-donut { width: 180px; flex: 0 0 180px; }
+.rs-legend { list-style: none; padding: 0; margin: 0; flex: 1 1 200px; min-width: 0; }
+.rs-legend li { display: flex; gap: 0.55rem; align-items: flex-start; margin-bottom: 0.65rem; overflow-wrap: anywhere; }
+.rs-legend li div { min-width: 0; }
+.rs-legend li span:not(.rs-swatch) { display: block; color: #475569; font-size: 0.88rem; }
+.rs-swatch { width: 13px; height: 13px; border-radius: 3px; flex: 0 0 13px; margin-top: 0.3rem; }
+.rs-note { font-size: 0.85rem; margin-top: 0.8rem; }
+.rs-error { color: #b91c1c; font-weight: 700; }
+@media (max-width: 980px) {
+  .rs-page .rs-desktop { display: block; }
+}
+@media (max-width: 1250px) and (min-width: 981px) {
+  .rs-page .rs-desktop { display: none; }
+  .rs-page .rs-mobile { display: block; }
+}
+@media (max-width: 700px) {
+  .rs-page .rs-desktop { display: none; }
+  .rs-page .rs-mobile { display: block; }
+  .rs-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .rs-kpis .card { padding: 0.7rem; }
+  .rs-kpis .stat { font-size: 1.2rem; }
+  .rs-bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.5rem; }
+  .rs-bar-row .rs-track { grid-column: 1 / -1; grid-row: 2; }
+  .rs-table th, .rs-table td { padding: 0.5rem 0.25rem; font-size: 0.9rem; }
+  .rs-filters .ledger-filters label { flex: 1 1 100%; }
+}
+@media print {
+  .rs-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .rs-page .card { break-inside: avoid; }
+  .rs-page .rs-table-scroll { max-height: none; }
+}
