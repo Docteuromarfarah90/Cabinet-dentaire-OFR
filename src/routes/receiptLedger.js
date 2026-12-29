@@ -23,7 +23,7 @@ router.get('/recus', async (req, res) => {
   const db = getDb();
   const { rows, months, summary, filters } = await ledger.listReceipts(db, req.query);
   res.render('receipts/index', {
-    title: 'Registre des reçus',
+    title: 'Privé Garde-Côtes',
     receipts: rows,
     months,
     summary,

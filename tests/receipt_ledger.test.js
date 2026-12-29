@@ -8,7 +8,7 @@ prepareEnv();
 
 const ledger = require('../src/services/receiptLedger');
 
-describe('Registre des reçus (/recus)', () => {
+describe('Privé Garde-Côtes (/recus)', () => {
   let app;
   let db;
   let agent;
@@ -48,7 +48,11 @@ describe('Registre des reçus (/recus)', () => {
   it('affiche la page avec le menu, les colonnes et le formulaire', async () => {
     const page = await agent.get('/recus');
     assert.equal(page.status, 200);
-    assert.match(page.text, /href="\/recus"[^>]*>Registre des reçus</);
+    assert.match(page.text, /href="\/recus"[^>]*>Privé Garde-Côtes</);
+    assert.match(page.text, /<title>[^<]*Privé Garde-Côtes[^<]*<\/title>/);
+    assert.match(page.text, /<h2>Privé Garde-Côtes<\/h2>/);
+    assert.match(page.text, /<h2 class="ledger-print-title">Privé Garde-Côtes<\/h2>/);
+    assert.doesNotMatch(page.text, /Registre des reçus/);
     assert.match(page.text, /Nombre de reçus/);
     assert.match(page.text, /Total réglé \(DJF\)/);
     assert.match(page.text, /Total à encaisser \(DJF\)/);
