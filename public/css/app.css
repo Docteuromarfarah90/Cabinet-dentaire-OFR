@@ -410,3 +410,46 @@ body.old-ledger-page .ledger-kpis .stat { color: #1f2937; }
 @media print {
   body.old-ledger-page { background: #fff; }
 }
+/* Reçus privés des autres années : couleurs définies dans src/services/receiptSections.js */
+.sidebar nav a.nav-ledger-year,
+.sidebar nav a.nav-ledger-year:hover,
+.sidebar nav a.nav-ledger-year.active {
+  color: #fff; background: var(--year-color); border-left: 4px solid var(--year-soft); font-weight: 700;
+}
+.sidebar nav a.nav-ledger-year.active { box-shadow: 0 0 0 2px #fff; border-left-color: #fff; }
+.sidebar nav a.nav-ledger-year:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+body.year-ledger-page .topbar { border-bottom: 3px solid var(--year-color); }
+body.year-ledger-page .topbar h1 { color: var(--year-color); }
+.card.ledger-year { border-left: 8px solid var(--year-color); }
+.ledger-year h2, .ledger-year h3, .ledger-year a:not(.btn) { color: var(--year-color); }
+.ledger-kpis.ledger-year .card { border-top: 4px solid var(--year-color); }
+.ledger-kpis.ledger-year .stat { color: var(--year-color); }
+.ledger-kpis.ledger-year .ledger-stat-due { color: #b35c00; }
+.card.ledger-year table thead th { color: #fff; background: var(--year-color); border-bottom: 2px solid var(--year-color); }
+.card.ledger-year table tbody td { background: #fff; }
+.ledger-year .ledger-table tfoot th { color: var(--year-color); background: var(--year-soft); border-top: 2px solid var(--year-color); }
+.ledger-year .btn-primary, .ledger-year button.btn-primary,
+a.btn.ledger-year-link { background: var(--year-color); border-color: var(--year-color); color: #fff; }
+.ledger-year a.btn:not(.btn-primary), .ledger-year button.btn:not(.btn-primary) { border-color: var(--year-color); color: var(--year-color); }
+.ledger-year input:focus, .ledger-year select:focus, .ledger-year textarea:focus {
+  border-color: var(--year-color); outline: 2px solid var(--year-color); outline-offset: 0;
+}
+.ledger-year-badge {
+  display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px;
+  background: var(--year-soft); color: var(--year-color); font-weight: 700;
+}
+.ledger-compare-links { justify-content: flex-start; margin-bottom: 1rem; }
+.sidebar { overscroll-behavior: contain; }
+.sidebar nav a { flex-shrink: 0; overflow-wrap: anywhere; }
+@media (max-width: 980px) {
+  .sidebar {
+    height: 100vh; height: 100dvh; max-width: 85vw;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .sidebar .brand, .sidebar .logout-form, .sidebar nav { flex-shrink: 0; }
+  .ledger-filters label { min-width: 0; flex: 1 1 140px; }
+  .topbar h1 { overflow-wrap: anywhere; }
+}
+@media print {
+  .ledger-year, .ledger-year *, .ledger-year-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

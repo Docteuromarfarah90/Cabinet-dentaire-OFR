@@ -8,8 +8,9 @@
   if (filters.statut) exportParams.set('statut', filters.statut);
   const exportQs = exportParams.toString();
   const filtered = Boolean(filters.q || filters.mois || filters.statut);
-  const isOld = category === 'ancien';
-  const theme = isOld ? 'ledger-old' : 'billing-garde';
+  const isHistorical = category !== 'nouveau';
+  const theme = section.theme;
+  const actionBase = section.table === 'receipt_ledger_years' ? section.path : '/recus';
 %>
 <section class="card ledger-intro no-print <%= theme %>">
   <div class="card-head">
@@ -19,6 +20,7 @@
     </div>
     <div class="actions">
       <a class="btn btn-primary" href="<%= basePath %>/export.csv<%= exportQs ? '?' + exportQs : '' %>">Exporter Excel / CSV</a>
+      <a class="btn" href="/recus/comparaison">Rechercher et comparer les années</a>
       <button class="btn" type="button" onclick="window.print()">Imprimer le tableau</button>
     </div>
   </div>
@@ -37,7 +39,7 @@
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <input type="hidden" name="category" value="<%= category %>">
     <label>Date
-      <input type="date" name="receipt_date" id="ledger-date" value="<%= today %>" <%= isOld ? '' : 'required' %>>
+      <input type="date" name="receipt_date" id="ledger-date" value="<%= today %>" <%= isHistorical ? '' : 'required' %>>
     </label>
     <label>N° de reçu
       <input type="text" name="receipt_number" placeholder="0836" required>
@@ -100,7 +102,7 @@
   </form>
 </section>
 <%
-  const group = { key: category, title: isOld ? 'Anciens reçus enregistrés' : 'Nouveaux reçus enregistrés' };
+  const group = { key: category, title: section.heading };
   const groupRows = receipts;
   const groupTotal = summary.totalGeneral;
 %>
@@ -148,7 +150,7 @@
             </td>
             <td class="no-print">
               <div class="ledger-actions">
-                <form method="post" action="/recus/<%= r.id %>/statut" class="inline-form">
+                <form method="post" action="<%= actionBase %>/<%= r.id %>/statut" class="inline-form">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <input type="hidden" name="page_category" value="<%= category %>">
                 <input type="hidden" name="q" value="<%= filters.q %>">
@@ -156,7 +158,7 @@
                   <input type="hidden" name="statut" value="<%= filters.statut %>">
                   <button class="btn btn-small" type="submit"><%= r.status === 'a_encaisser' ? 'Marquer réglé' : 'Marquer à encaisser' %></button>
                 </form>
-                <form method="post" action="/recus/<%= r.id %>/supprimer" class="inline-form" onsubmit="return confirm('Supprimer le reçu n° <%= r.receipt_number %> de <%= r.patient_name %> ?');">
+                <form method="post" action="<%= actionBase %>/<%= r.id %>/supprimer" class="inline-form" onsubmit="return confirm('Supprimer le reçu n° <%= r.receipt_number %> de <%= r.patient_name %> ?');">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <input type="hidden" name="page_category" value="<%= category %>">
                 <input type="hidden" name="q" value="<%= filters.q %>">

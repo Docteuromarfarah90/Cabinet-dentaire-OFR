@@ -7,7 +7,9 @@
   <link rel="stylesheet" href="/public/css/app.css">
 </head>
 <% const oldLedgerPage = typeof currentPath !== 'undefined' && currentPath && (currentPath === '/recus/anciens' || currentPath.startsWith('/recus/anciens/')); %>
-<body class="<%= oldLedgerPage ? 'old-ledger-page' : '' %>">
+<% const ledgerSections = typeof receiptSections !== 'undefined' ? receiptSections : []; %>
+<% const yearLedgerPage = ledgerSections.find(function(s) { return s.table === 'receipt_ledger_years' && (currentPath === s.path || currentPath.startsWith(s.path + '/')); }); %>
+<body class="<%= oldLedgerPage ? 'old-ledger-page' : (yearLedgerPage ? 'year-ledger-page' : '') %>"<% if (yearLedgerPage) { %> style="--year-color: <%= yearLedgerPage.color %>; --year-soft: <%= yearLedgerPage.soft %>;"<% } %>>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -30,6 +32,9 @@
         <a href="/factures" class="<%= currentPath.startsWith('/factures') || /^\/recus\/\d+/.test(currentPath) ? 'active' : '' %>">Facturation</a>
         <a href="/recus" class="nav-billing-purple <%= currentPath === '/recus' || currentPath === '/recus/export.csv' ? 'active' : '' %>">Privé Garde-Côtes 2026</a>
         <a href="/recus/anciens" class="nav-billing-old <%= currentPath === '/recus/anciens' || currentPath.startsWith('/recus/anciens/') ? 'active' : '' %>">Privé Garde-Côtes 2026 (anciens)</a>
+        <% ledgerSections.filter(function(s) { return s.table === 'receipt_ledger_years'; }).forEach(function(s) { %>
+          <a href="<%= s.path %>" class="nav-ledger-year <%= currentPath === s.path || currentPath.startsWith(s.path + '/') ? 'active' : '' %>" style="--year-color: <%= s.color %>; --year-soft: <%= s.soft %>;"><%= s.menu %></a>
+        <% }); %>
         <a href="/statistiques" class="<%= currentPath.startsWith('/statistiques') ? 'active' : '' %>">Statistiques</a>
         <a href="/rappels" class="<%= currentPath.startsWith('/rappels') ? 'active' : '' %>">Rappels</a>
         <a href="/notifications">Notifications</a>

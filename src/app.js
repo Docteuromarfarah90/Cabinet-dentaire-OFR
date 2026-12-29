@@ -84,6 +84,7 @@ async function createApp() {
       Object.assign(res.locals, helpers, clinic, {
         flash: takeFlash(req),
         currentPath: req.path,
+        receiptSections: require('./services/receiptSections').SECTIONS,
         query: req.query,
         siteFilter: req.siteFilter || 'tous',
         appUrl: config.appUrl,

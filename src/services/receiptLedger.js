@@ -1,5 +1,7 @@
 'use strict';
 
+const { SECTIONS, YEARS, getSection } = require('./receiptSections');
+
 // Registre des reçus : tableau autonome, totalement séparé des fiches patients.
 // Aucune écriture ni lecture obligatoire dans la table patients.
 
@@ -54,11 +56,16 @@ function parseCategory(value) {
   const v = stripAccents(cleanText(value)).toLowerCase();
   if (!v || ['nouveau', 'nouveaux', 'nouveaux recus', 'nouveaux recus enregistres'].includes(v)) return 'nouveau';
   if (['ancien', 'anciens', 'anciens recus', 'anciens recus enregistres'].includes(v)) return 'ancien';
+  for (const s of SECTIONS) {
+    if (s.table !== 'receipt_ledger_years') continue;
+    if (v === s.key || v === stripAccents(s.label).toLowerCase()) return s.key;
+  }
   return null;
 }
 
 function categoryLabel(value) {
-  return value === 'ancien' ? 'Anciens reçus' : 'Nouveaux reçus';
+  const section = getSection(value);
+  return section ? section.label : String(value || '');
 }
 
 /** Valide les champs d'un reçu. Retourne { ok, errors, data }. */
@@ -76,31 +83,50 @@ function validateReceipt(input) {
     practitioner: cleanText(input.practitioner || input.praticien) || 'Dr Omar',
     status: normalizeStatus(input.status || input.statut),
     notes: cleanText(input.notes),
-    category: category || 'nouveau',
+    category: category || '',
   };
   const errors = [];
   if (!category) errors.push('Catégorie invalide.');
   // Certains anciens reçus n'ont pas de date : une date absente reste vide.
-  if (!data.receipt_date && !(category === 'ancien' && !rawDate)) errors.push('Date invalide.');
+  const section = getSection(category);
+  const historical = Boolean(section && (category === 'ancien' || section.table === 'receipt_ledger_years'));
+  if (!data.receipt_date && !(historical && !rawDate)) errors.push('Date invalide.');
+  if (section && section.table === 'receipt_ledger_years' && data.receipt_date && !data.receipt_date.startsWith(section.year + '-')) {
+    errors.push('La date doit appartenir à l’année ' + section.year + '.');
+  }
   if (!data.receipt_number) errors.push('N° de reçu obligatoire.');
   if (!data.patient_name) errors.push('Nom obligatoire.');
   return { ok: errors.length === 0, errors, data };
 }
 
+function sectionForData(data) {
+  // Seule une catégorie absente conserve le défaut historique ; une catégorie inconnue est refusée.
+  const key = data.category == null ? 'nouveau' : data.category;
+  const section = getSection(key);
+  if (!section) throw new Error('Catégorie de reçu invalide.');
+  return section;
+}
+
 async function findDuplicate(db, data) {
-  return db.prepare('SELECT id FROM receipt_ledger WHERE receipt_number = ? AND patient_name = ? AND receipt_date = ?')
+  const section = sectionForData(data);
+  if (section.table === 'receipt_ledger_years') {
+    return db.prepare('SELECT id FROM receipt_ledger_years WHERE category = ? AND receipt_number = ? AND patient_name = ? AND receipt_date = ?')
+      .get(section.key, data.receipt_number, data.patient_name, data.receipt_date);
+  }
+  return db.prepare("SELECT id FROM receipt_ledger WHERE category IN ('nouveau', 'ancien') AND receipt_number = ? AND patient_name = ? AND receipt_date = ?")
     .get(data.receipt_number, data.patient_name, data.receipt_date);
 }
 
-/** Insère un reçu s'il n'existe pas déjà (même N°, même nom, même date). */
+/** Insère un reçu s'il n'existe pas déjà dans la même année (même N°, même nom, même date). */
 async function insertReceipt(db, data) {
+  const section = sectionForData(data);
   const existing = await findDuplicate(db, data);
   if (existing) return { inserted: false, id: existing.id };
-  const result = await db.prepare(`INSERT INTO receipt_ledger
+  const result = await db.prepare(`INSERT INTO ${section.table}
       (receipt_date, receipt_number, patient_name, consultation, examen, imagerie, amount_djf, practitioner, status, notes, category)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(data.receipt_date, data.receipt_number, data.patient_name, data.consultation, data.examen, data.imagerie,
-      data.amount_djf, data.practitioner, data.status, data.notes, data.category === 'ancien' ? 'ancien' : 'nouveau');
+      data.amount_djf, data.practitioner, data.status, data.notes, section.key);
   return { inserted: true, id: result.lastInsertRowid };
 }
 
@@ -126,16 +152,19 @@ function buildFilters(query = {}) {
   return { q, mois, statut, whereSql: where.length ? 'WHERE ' + where.join(' AND ') : '', params };
 }
 
+const ORDER_SQL = "ORDER BY CAST(receipt_number AS INTEGER) ASC, receipt_number ASC, CASE WHEN receipt_date IS NULL OR receipt_date = '' THEN 1 ELSE 0 END ASC, receipt_date ASC, id ASC";
+
 async function listReceipts(db, query = {}, category = null) {
   const filters = buildFilters(query);
-  const scoped = category === 'ancien' || category === 'nouveau';
-  const categorySql = category === 'ancien' ? "category = 'ancien'" : "category = 'nouveau'";
-  const whereSql = scoped
-    ? (filters.whereSql ? filters.whereSql + ' AND ' + categorySql : 'WHERE ' + categorySql)
-    : filters.whereSql;
-  const rows = await db.prepare(`SELECT * FROM receipt_ledger ${whereSql} ORDER BY CAST(receipt_number AS INTEGER) ASC, receipt_number ASC, CASE WHEN receipt_date IS NULL OR receipt_date = '' THEN 1 ELSE 0 END ASC, receipt_date ASC, id ASC`)
+  const scoped = category != null;
+  const section = scoped ? getSection(category) : null;
+  if (scoped && !section) throw new Error('Catégorie de reçu inconnue.');
+  const table = section ? section.table : 'receipt_ledger';
+  const categorySql = section ? "category = '" + section.key + "'" : "category IN ('nouveau', 'ancien')";
+  const whereSql = filters.whereSql ? filters.whereSql + ' AND ' + categorySql : 'WHERE ' + categorySql;
+  const rows = await db.prepare(`SELECT * FROM ${table} ${whereSql} ${ORDER_SQL}`)
     .all(...filters.params);
-  const months = (await db.prepare("SELECT DISTINCT substr(receipt_date, 1, 7) AS mois FROM receipt_ledger" + (scoped ? " WHERE " + categorySql : "") + " ORDER BY mois DESC").all())
+  const months = (await db.prepare("SELECT DISTINCT substr(receipt_date, 1, 7) AS mois FROM " + table + " WHERE " + categorySql + " ORDER BY mois DESC").all())
     .map((r) => r.mois).filter(Boolean);
   const summary = {
     count: rows.length,
@@ -144,6 +173,47 @@ async function listReceipts(db, query = {}, category = null) {
   };
   summary.totalGeneral = summary.totalRegle + summary.totalAEncaisser;
   return { rows, months, summary, filters };
+}
+
+function searchKey(value) {
+  return stripAccents(String(value == null ? '' : value)).toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+async function compareYears(db, query = '') {
+  const q = cleanText(query);
+  const normalizedQuery = searchKey(q);
+  const all = [];
+  for (const table of ['receipt_ledger', 'receipt_ledger_years']) {
+    const rows = await db.prepare('SELECT * FROM ' + table + ' ' + ORDER_SQL).all();
+    for (const row of rows) {
+      const section = getSection(row.category);
+      if (!section || section.table !== table) continue;
+      if (normalizedQuery) {
+        const name = searchKey(row.patient_name);
+        const number = searchKey(row.receipt_number);
+        if (!name.includes(normalizedQuery) && !number.includes(normalizedQuery)) continue;
+      }
+      all.push({ ...row, year: section.year });
+    }
+  }
+  const years = YEARS.map((year) => {
+    const rows = all.filter((r) => r.year === year);
+    const months = Array.from({ length: 12 }, () => ({ count: 0, total: 0 }));
+    const undated = { count: 0, total: 0 };
+    for (const r of rows) {
+      const m = /^\d{4}-(\d{2})/.exec(String(r.receipt_date || ''));
+      const index = m ? Number(m[1]) - 1 : -1;
+      const target = index >= 0 && index < 12 ? months[index] : undated;
+      target.count += 1;
+      target.total += Number(r.amount_djf || 0);
+    }
+    return {
+      year, count: rows.length,
+      total: rows.reduce((sum, r) => sum + Number(r.amount_djf || 0), 0),
+      months, undated,
+    };
+  });
+  return { q, rows: all, years };
 }
 
 function csvCell(value) {
@@ -246,6 +316,7 @@ module.exports = {
   validateReceipt,
   insertReceipt,
   listReceipts,
+  compareYears,
   toCsv,
   parseCsv,
   receiptFromCsvRow,

@@ -1,4 +1,15 @@
 <%- include('partials/header') %>
+<section class="card ledger-dashboard-links no-print">
+  <div class="card-head">
+    <h2>Reçus Privé Garde-Côtes</h2>
+    <div class="actions">
+      <% (typeof receiptSections !== 'undefined' ? receiptSections : []).filter(function(s) { return s.table === 'receipt_ledger_years'; }).forEach(function(s) { %>
+        <a class="btn ledger-year-link" href="<%= s.path %>" style="--year-color: <%= s.color %>;"><%= s.menu %></a>
+      <% }); %>
+      <a class="btn" href="/recus/comparaison">Rechercher et comparer les années</a>
+    </div>
+  </div>
+</section>
 <section class="grid stats-grid">
   <article class="card"><h2>Rendez-vous du jour</h2><p class="stat"><%= today.appointments.length %></p></article>
   <article class="card"><h2>Nouveaux patients</h2><p class="stat"><%= today.newPatients.length %></p></article>

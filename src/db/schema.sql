@@ -394,3 +394,23 @@ CREATE TABLE IF NOT EXISTS receipt_ledger (
 
 CREATE INDEX IF NOT EXISTS idx_receipt_ledger_date ON receipt_ledger (receipt_date);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_receipt_ledger_dedupe ON receipt_ledger (receipt_number, patient_name, receipt_date);
+
+-- Reçus privés des autres années : table autonome, unique par année.
+CREATE TABLE IF NOT EXISTS receipt_ledger_years (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  receipt_date TEXT NOT NULL,
+  receipt_number TEXT NOT NULL,
+  patient_name TEXT NOT NULL,
+  consultation TEXT DEFAULT '',
+  examen TEXT DEFAULT '',
+  imagerie TEXT DEFAULT '',
+  amount_djf INTEGER NOT NULL DEFAULT 0,
+  practitioner TEXT NOT NULL DEFAULT 'Dr Omar',
+  status TEXT NOT NULL DEFAULT 'regle',
+  category TEXT NOT NULL CHECK (length(category) = 4 AND category NOT GLOB '*[^0-9]*' AND category <> '2026'),
+  notes TEXT DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_receipt_ledger_years_date ON receipt_ledger_years (category, receipt_date);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_receipt_ledger_years_dedupe ON receipt_ledger_years (category, receipt_number, patient_name, receipt_date);

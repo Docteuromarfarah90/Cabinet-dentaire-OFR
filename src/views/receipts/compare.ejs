@@ -1,0 +1,83 @@
+<%- include('../partials/header') %>
+<%
+  const djf = (n) => new Intl.NumberFormat('fr-FR').format(Number(n || 0)) + ' DJF';
+  const monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  const cell = (c) => c.count ? (c.count + (c.count > 1 ? ' reçus' : ' reçu') + ' · ' + djf(c.total)) : '—';
+  const yearSection = (year) => sections.find(function(s) { return s.year === year && s.key !== 'ancien'; }) || sections.find(function(s) { return s.year === year; });
+%>
+<section class="card no-print">
+  <div class="actions ledger-compare-links">
+    <% sections.forEach(function(s) { %>
+      <a class="btn ledger-year-link" href="<%= s.path %>" style="--year-color: <%= s.color %>;"><%= s.menu %></a>
+    <% }); %>
+  </div>
+  <form method="get" action="/recus/comparaison" class="ledger-filters">
+    <label>Recherche dans toutes les années
+      <input type="search" name="q" value="<%= comparison.q %>" placeholder="Nom ou N° de reçu">
+    </label>
+    <button class="btn btn-primary" type="submit">Rechercher</button>
+    <% if (comparison.q) { %><a class="btn" href="/recus/comparaison">Réinitialiser</a><% } %>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Comparaison par année<% if (comparison.q) { %> — « <%= comparison.q %> »<% } %></h2>
+  <div class="table-wrap">
+    <table class="ledger-table" id="compare-years">
+      <thead><tr><th>Année</th><th class="num">Nombre de reçus</th><th class="num">Total (DJF)</th></tr></thead>
+      <tbody>
+        <% comparison.years.forEach(function(y) { const s = yearSection(y.year); %>
+          <tr>
+            <td><span class="ledger-year-badge" style="--year-color: <%= s.color %>; --year-soft: <%= s.soft %>;"><%= y.year %></span> <% if (y.year === 2026) { %><span class="small">Nouveaux et anciens reçus</span><% } %></td>
+            <td class="num"><%= y.count %></td>
+            <td class="num"><strong><%= djf(y.total) %></strong></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Comparaison par mois</h2>
+  <div class="table-wrap">
+    <table class="ledger-table" id="compare-months">
+      <thead><tr><th>Mois</th><% comparison.years.forEach(function(y) { %><th><%= y.year %></th><% }); %></tr></thead>
+      <tbody>
+        <% monthNames.forEach(function(m, i) { %>
+          <tr><th><%= m %></th><% comparison.years.forEach(function(y) { %><td><%= cell(y.months[i]) %></td><% }); %></tr>
+        <% }); %>
+        <% if (comparison.years.some(function(y) { return y.undated.count > 0; })) { %>
+          <tr><th>Sans date</th><% comparison.years.forEach(function(y) { %><td><%= cell(y.undated) %></td><% }); %></tr>
+        <% } %>
+      </tbody>
+      <tfoot><tr><th>Total</th><% comparison.years.forEach(function(y) { %><th><%= cell(y) %></th><% }); %></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<% if (comparison.q) { %>
+<section class="card">
+  <h2>Résultats (<%= comparison.rows.length %>)</h2>
+  <div class="table-wrap">
+    <table class="ledger-table" id="compare-results">
+      <thead><tr><th>N° de reçu</th><th>Année</th><th>Date</th><th>Nom</th><th>Consultation</th><th>Imagerie</th><th class="num">Montant (DJF)</th></tr></thead>
+      <tbody>
+        <% if (!comparison.rows.length) { %><tr><td colspan="7">Aucun reçu trouvé.</td></tr><% } %>
+        <% comparison.rows.forEach(function(r) { const s = getSection(r.category); %>
+          <tr>
+            <td><a href="<%= s.path %>?q=<%= encodeURIComponent(r.receipt_number) %>"><%= r.receipt_number %></a></td>
+            <td><span class="ledger-year-badge" style="--year-color: <%= s.color %>; --year-soft: <%= s.soft %>;"><%= s.menu %></span></td>
+            <td><%= formatDay(r.receipt_date) %></td>
+            <td><%= r.patient_name %></td>
+            <td><%= r.consultation || '' %></td>
+            <td><%= r.imagerie || '' %></td>
+            <td class="num"><%= new Intl.NumberFormat('fr-FR').format(Number(r.amount_djf || 0)) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<% } %>
+<%- include('../partials/footer') %>

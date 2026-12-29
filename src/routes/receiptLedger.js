@@ -5,11 +5,13 @@ const { wrapRouter } = require('../utils/asyncHandler');
 const { getDb } = require('../db');
 const { flash } = require('../utils/helpers');
 const ledger = require('../services/receiptLedger');
+const { SECTIONS, getSection } = require('../services/receiptSections');
 
 const router = express.Router();
 
 function basePath(category) {
-  return category === 'ancien' ? '/recus/anciens' : '/recus';
+  const section = getSection(category);
+  return section ? section.path : '/recus';
 }
 
 function backUrl(req, category) {
@@ -19,15 +21,29 @@ function backUrl(req, category) {
     if (value) params.set(key, String(value));
   }
   const qs = params.toString();
-  if (!category) category = req.body && req.body.page_category === 'ancien' ? 'ancien' : 'nouveau';
+  if (!getSection(category)) {
+    const posted = req.body && req.body.page_category;
+    category = getSection(posted) ? posted : 'nouveau';
+  }
   return basePath(category) + (qs ? '?' + qs : '');
 }
 
-// Deux pages autonomes, séparées des patients et de la facturation.
-for (const category of ['nouveau', 'ancien']) {
-  const base = basePath(category);
-  const title = category === 'ancien' ? 'Privé Garde-Côtes 2026 — Anciens reçus enregistrés' : 'Privé Garde-Côtes 2026';
+router.get('/recus/comparaison', async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  const comparison = await ledger.compareYears(getDb(), q);
+  res.render('receipts/compare', {
+    title: 'Privé Garde-Côtes — Recherche et comparaison',
+    comparison,
+    sections: SECTIONS,
+    getSection,
+  });
+});
 
+// Pages autonomes par année, séparées des patients et de la facturation.
+for (const section of SECTIONS) {
+  const category = section.key;
+  const base = section.path;
+  const title = section.title;
   router.get(base, async (req, res) => {
     const { rows, months, summary, filters } = await ledger.listReceipts(getDb(), req.query, category);
     res.render('receipts/index', {
@@ -37,6 +53,7 @@ for (const category of ['nouveau', 'ancien']) {
       summary,
       filters,
       category,
+      section,
       basePath: base,
       today: ledger.todayDjibouti(),
       statusLabel: ledger.statusLabel,
@@ -47,7 +64,7 @@ for (const category of ['nouveau', 'ancien']) {
     const { rows } = await ledger.listReceipts(getDb(), req.query, category);
     const stamp = ledger.todayDjibouti();
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    const prefix = category === 'ancien' ? 'prive-garde-cotes-anciens-' : 'registre-des-recus-';
+    const prefix = section.exportPrefix;
     res.setHeader('Content-Disposition', 'attachment; filename="' + prefix + stamp + '.csv"');
     res.send(ledger.toCsv(rows));
   });
@@ -68,27 +85,40 @@ for (const category of ['nouveau', 'ancien']) {
   });
 }
 
-router.post('/recus/:id(\\d+)/statut', async (req, res) => {
+// Les actions 2026 gardent leurs adresses ; les autres années ont des identifiants distincts.
+const actionScopes = [
+  { prefix: '/recus', table: 'receipt_ledger', category: null },
+  ...SECTIONS.filter((s) => s.table === 'receipt_ledger_years').map((s) => ({
+    prefix: s.path, table: s.table, category: s.key,
+  })),
+];
+for (const scope of actionScopes) {
+  const findRow = async (id) => scope.category
+    ? getDb().prepare('SELECT * FROM ' + scope.table + ' WHERE id = ? AND category = ?').get(id, scope.category)
+    : getDb().prepare('SELECT * FROM ' + scope.table + ' WHERE id = ?').get(id);
+router.post(scope.prefix + '/:id(\\d+)/statut', async (req, res) => {
   const db = getDb();
-  const row = await db.prepare('SELECT * FROM receipt_ledger WHERE id = ?').get(req.params.id);
+  const row = await findRow(req.params.id);
   if (!row) {
     flash(req, 'error', 'Reçu introuvable.');
-    return res.redirect(backUrl(req));
+    return res.redirect(backUrl(req, scope.category));
   }
   const next = row.status === ledger.STATUS_A_ENCAISSER ? ledger.STATUS_REGLE : ledger.STATUS_A_ENCAISSER;
-  await db.prepare("UPDATE receipt_ledger SET status = ?, updated_at = datetime('now') WHERE id = ?").run(next, row.id);
+  await db.prepare("UPDATE " + scope.table + " SET status = ?, updated_at = datetime('now') WHERE id = ?").run(next, row.id);
   flash(req, 'success', 'Reçu n° ' + row.receipt_number + ' : statut « ' + ledger.statusLabel(next) + ' ».');
   return res.redirect(backUrl(req, row.category));
 });
 
-router.post('/recus/:id(\\d+)/supprimer', async (req, res) => {
+router.post(scope.prefix + '/:id(\\d+)/supprimer', async (req, res) => {
   const db = getDb();
-  const row = await db.prepare('SELECT * FROM receipt_ledger WHERE id = ?').get(req.params.id);
+  const row = await findRow(req.params.id);
   if (row) {
-    await db.prepare('DELETE FROM receipt_ledger WHERE id = ?').run(row.id);
+    await db.prepare('DELETE FROM ' + scope.table + ' WHERE id = ?').run(row.id);
     flash(req, 'success', 'Reçu n° ' + row.receipt_number + ' supprimé du registre.');
   }
-  return res.redirect(backUrl(req, row ? row.category : null));
+  return res.redirect(backUrl(req, row ? row.category : scope.category));
 });
+
+}
 
 module.exports = wrapRouter(router);
