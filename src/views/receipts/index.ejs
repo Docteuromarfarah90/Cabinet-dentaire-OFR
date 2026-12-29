@@ -120,8 +120,8 @@
     <table class="ledger-table" aria-label="<%= group.title %>">
       <thead>
         <tr>
-          <th>Date</th>
           <th>N° de reçu</th>
+          <th>Date</th>
           <th>Nom</th>
           <th>Consultation</th>
           <th>Examen</th>
@@ -138,8 +138,8 @@
         <% } %>
         <% groupRows.forEach(function(r) { %>
           <tr>
-            <td><%= formatDay(r.receipt_date) %></td>
             <td><%= r.receipt_number %></td>
+            <td><%= formatDay(r.receipt_date) %></td>
             <td><%= r.patient_name %></td>
             <td><%= r.consultation || '' %></td>
             <td><%= r.examen || '' %></td>

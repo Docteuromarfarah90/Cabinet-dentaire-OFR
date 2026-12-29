@@ -57,9 +57,12 @@ describe('Privé Garde-Côtes (/recus)', () => {
     assert.match(page.text, /Total réglé \(DJF\)/);
     assert.match(page.text, /Total à encaisser \(DJF\)/);
     assert.match(page.text, /Total général \(DJF\)/);
-    for (const col of ['Date', 'N° de reçu', 'Nom', 'Consultation', 'Examen', 'Imagerie', 'Montant (DJF)', 'Praticien', 'Statut', 'Actions']) {
+    for (const col of ['N° de reçu', 'Date', 'Nom', 'Consultation', 'Examen', 'Imagerie', 'Montant (DJF)', 'Praticien', 'Statut', 'Actions']) {
       assert.ok(page.text.includes('<th' ) && page.text.includes('>' + col + '</th>'), 'colonne ' + col);
     }
+    const theads = page.text.match(/<thead>[\s\S]*?<\/thead>/g) || [];
+    assert.equal(theads.length, 2);
+    for (const head of theads) assert.match(head, /<th>N° de reçu<\/th>\s*<th>Date<\/th>/);
     assert.match(page.text, /action="\/recus"/);
     assert.match(page.text, /window\.print\(\)/);
     assert.match(page.text, /\/recus\/export\.csv/);
@@ -155,8 +158,8 @@ describe('Privé Garde-Côtes (/recus)', () => {
     const body = res.text;
     assert.equal(body.charCodeAt(0), 0xfeff);
     const lines = body.slice(1).trim().split('\r\n');
-    assert.equal(lines[0], 'Date;N° de reçu;Nom;Consultation;Examen;Imagerie;Montant (DJF);Praticien;Statut;Notes;Catégorie');
-    assert.ok(lines.some((l) => l.startsWith("05/12/2026;0836;Idil Rayale Ibrahim;Changement d'appareil;;;5000;Dr Omar;Réglé;")));
+    assert.equal(lines[0], 'N° de reçu;Date;Nom;Consultation;Examen;Imagerie;Montant (DJF);Praticien;Statut;Notes;Catégorie');
+    assert.ok(lines.some((l) => l.startsWith("0836;05/12/2026;Idil Rayale Ibrahim;Changement d'appareil;;;5000;Dr Omar;Réglé;")));
   });
 
   it('importe un CSV en évitant les doublons', async () => {
@@ -173,41 +176,42 @@ describe('Privé Garde-Côtes (/recus)', () => {
     assert.equal(row.examen, 'Examen clinique');
   });
 
-  it('trie par date croissante puis par N° de reçu croissant (page et export CSV)', async () => {
+  it('trie par N° de reçu numérique croissant puis par date (page et export CSV)', async () => {
     // Insertion volontairement dans le désordre : date plus récente d'abord, N° plus grand avant plus petit.
     const extra = [
       ['2026-12-23', '0846', 'Tri Wahib Hussein Hassan'],
       ['2026-12-14', '0845', 'Tri Nema Mohamed Batal'],
       ['2026-12-08', '0839', 'Tri Huit Decembre'],
       ['2026-12-14', '0844', 'Tri Mustafa Mahmoud Ragueh'],
-      ['', '0850', 'Tri Sans Date'],
+      ['', '58', 'Tri Sans Date'],
+      ['2026-01-01', '1012', 'Tri Grand Numero'],
+      ['2026-12-16', '0844', 'Tri Meme Numero Tardif'],
+      ['2026-12-13', '0844', 'Tri Meme Numero Anterieur'],
     ];
     for (const [d, n, name] of extra) {
       await db.prepare('INSERT INTO receipt_ledger (receipt_date, receipt_number, patient_name, amount_djf) VALUES (?, ?, ?, 1000)')
         .run(d, n, name);
     }
     // Reçus présents : 0836 (05/12), 0840 (10/12), 0841 (12/12) + ceux ci-dessus.
-    const expected = ['0836', '0839', '0840', '0841', '0844', '0845', '0846', '0850'];
+    const expected = ['58', '0836', '0839', '0840', '0841', '0844', '0844', '0844', '0845', '0846', '1012'];
 
     const listed = await ledger.listReceipts(db, {});
     assert.deepEqual(listed.rows.map((r) => r.receipt_number), expected);
-    const dates = listed.rows.filter((r) => r.receipt_date).map((r) => r.receipt_date);
-    assert.deepEqual(dates, [...dates].sort());
-    assert.equal(listed.rows[listed.rows.length - 1].patient_name, 'Tri Sans Date');
+    assert.deepEqual(listed.rows.filter((r) => r.receipt_number === '0844').map((r) => r.receipt_date),
+      ['2026-12-13', '2026-12-14', '2026-12-16']);
 
     const page = await agent.get('/recus');
     assert.equal(page.status, 200);
-    const pageOrder = [...page.text.matchAll(/Tri [A-Za-z ]+|Idil Rayale Ibrahim|Test Patient|Autre Nom/g)].map((m) => m[0]);
-    const pageIdx = expected.map((n) => {
-      const row = listed.rows.find((r) => r.receipt_number === n);
-      return pageOrder.indexOf(row.patient_name);
-    });
-    assert.ok(pageIdx.every((v) => v >= 0), 'tous les reçus affichés : ' + JSON.stringify(pageOrder));
-    assert.deepEqual(pageIdx, [...pageIdx].sort((a, b) => a - b), 'ordre de la page');
+    assert.deepEqual(listed.rows.map((r) => {
+      const pos = page.text.indexOf('<td>' + r.patient_name + '</td>');
+      assert.ok(pos >= 0, r.patient_name);
+      return pos;
+    }), listed.rows.map((r) => page.text.indexOf('<td>' + r.patient_name + '</td>')).sort((a, b) => a - b));
 
     const csv = await agent.get('/recus/export.csv');
-    const csvNumbers = csv.text.slice(1).trim().split('\r\n').slice(1).map((l) => l.split(';')[1]);
-    assert.deepEqual(csvNumbers, expected);
+    const csvRows = csv.text.slice(1).trim().split('\r\n').slice(1).map((l) => l.split(';'));
+    assert.deepEqual(csvRows.map((l) => l[0]), expected);
+    assert.deepEqual(csvRows.map((l) => l[2]), listed.rows.map((r) => r.patient_name));
 
     await db.prepare("DELETE FROM receipt_ledger WHERE patient_name LIKE 'Tri %'").run();
   });

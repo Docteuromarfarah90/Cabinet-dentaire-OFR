@@ -128,7 +128,7 @@ function buildFilters(query = {}) {
 
 async function listReceipts(db, query = {}) {
   const filters = buildFilters(query);
-  const rows = await db.prepare(`SELECT * FROM receipt_ledger ${filters.whereSql} ORDER BY CASE WHEN receipt_date IS NULL OR receipt_date = '' THEN 1 ELSE 0 END ASC, receipt_date ASC, CAST(receipt_number AS INTEGER) ASC, receipt_number ASC, id ASC`)
+  const rows = await db.prepare(`SELECT * FROM receipt_ledger ${filters.whereSql} ORDER BY CAST(receipt_number AS INTEGER) ASC, receipt_number ASC, CASE WHEN receipt_date IS NULL OR receipt_date = '' THEN 1 ELSE 0 END ASC, receipt_date ASC, id ASC`)
     .all(...filters.params);
   const months = (await db.prepare("SELECT DISTINCT substr(receipt_date, 1, 7) AS mois FROM receipt_ledger ORDER BY mois DESC").all())
     .map((r) => r.mois).filter(Boolean);
@@ -153,11 +153,11 @@ function formatFrDate(iso) {
 
 /** Export CSV compatible Excel français : BOM UTF-8 + séparateur « ; ». */
 function toCsv(rows) {
-  const header = ['Date', 'N° de reçu', 'Nom', 'Consultation', 'Examen', 'Imagerie', 'Montant (DJF)', 'Praticien', 'Statut', 'Notes', 'Catégorie'];
+  const header = ['N° de reçu', 'Date', 'Nom', 'Consultation', 'Examen', 'Imagerie', 'Montant (DJF)', 'Praticien', 'Statut', 'Notes', 'Catégorie'];
   const lines = [header.map(csvCell).join(';')];
   for (const r of rows) {
     lines.push([
-      formatFrDate(r.receipt_date), r.receipt_number, r.patient_name, r.consultation, r.examen, r.imagerie,
+      r.receipt_number, formatFrDate(r.receipt_date), r.patient_name, r.consultation, r.examen, r.imagerie,
       Number(r.amount_djf || 0), r.practitioner, statusLabel(r.status), r.notes, categoryLabel(r.category),
     ].map(csvCell).join(';'));
   }
