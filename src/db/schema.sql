@@ -386,6 +386,7 @@ CREATE TABLE IF NOT EXISTS receipt_ledger (
   amount_djf INTEGER NOT NULL DEFAULT 0,
   practitioner TEXT NOT NULL DEFAULT 'Dr Omar',
   status TEXT NOT NULL DEFAULT 'regle',
+  category TEXT NOT NULL DEFAULT 'nouveau' CHECK (category IN ('nouveau', 'ancien')),
   notes TEXT DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))

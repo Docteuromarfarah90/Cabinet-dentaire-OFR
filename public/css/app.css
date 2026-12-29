@@ -360,3 +360,26 @@ li.billing-garde > a { color: var(--billing-purple); font-weight: 600; }
 @media print {
   .billing-garde, .billing-garde * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+.ledger-group-head { margin-bottom: 0.8rem; }
+.ledger-group-head h2 { margin-bottom: 0; }
+.card.ledger-old {
+  border: 2px solid #eab308; border-left: 8px solid #eab308;
+  background: #fffbeb; color: #1f2937;
+}
+.ledger-old .ledger-group-head {
+  background: #facc15; color: #1f2937; padding: 0.7rem 0.85rem; border-radius: 8px;
+}
+.card.ledger-old h2 { color: #1f2937; }
+.ledger-old table thead th {
+  background: #facc15; color: #1f2937; border-bottom: 2px solid #ca8a04;
+}
+.ledger-old table tbody td { background: #fef9c3; color: #1f2937; border-bottom-color: #fde047; }
+.ledger-old table tfoot th {
+  background: #fde047; color: #1f2937; border-top: 2px solid #ca8a04;
+}
+.ledger-old .muted { color: #374151; }
+.ledger-old .btn { background: #fff; color: #1f2937; border-color: #a16207; }
+@media print {
+  .ledger-old, .ledger-old * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

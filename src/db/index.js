@@ -273,6 +273,7 @@ async function ensureReceiptLedger(database) {
   amount_djf INTEGER NOT NULL DEFAULT 0,
   practitioner TEXT NOT NULL DEFAULT 'Dr Omar',
   status TEXT NOT NULL DEFAULT 'regle',
+  category TEXT NOT NULL DEFAULT 'nouveau' CHECK (category IN ('nouveau', 'ancien')),
   notes TEXT DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -280,6 +281,8 @@ async function ensureReceiptLedger(database) {
   await ensureColumn(database, 'receipt_ledger', 'consultation', "TEXT DEFAULT ''");
   await ensureColumn(database, 'receipt_ledger', 'examen', "TEXT DEFAULT ''");
   await ensureColumn(database, 'receipt_ledger', 'imagerie', "TEXT DEFAULT ''");
+  // Le défaut conserve tous les reçus existants dans la catégorie des nouveaux reçus.
+  await ensureColumn(database, 'receipt_ledger', 'category', "TEXT NOT NULL DEFAULT 'nouveau' CHECK (category IN ('nouveau', 'ancien'))");
   await database.exec('CREATE INDEX IF NOT EXISTS idx_receipt_ledger_date ON receipt_ledger (receipt_date)');
   await database.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_receipt_ledger_dedupe ON receipt_ledger (receipt_number, patient_name, receipt_date)');
 }

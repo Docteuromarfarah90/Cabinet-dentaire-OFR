@@ -33,8 +33,14 @@
   <h2>Ajouter un reçu</h2>
   <form method="post" action="/recus" class="ledger-add-form">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Catégorie
+      <select name="category" id="ledger-category">
+        <option value="nouveau" selected>Nouveaux reçus</option>
+        <option value="ancien">Anciens reçus</option>
+      </select>
+    </label>
     <label>Date
-      <input type="date" name="receipt_date" value="<%= today %>" required>
+      <input type="date" name="receipt_date" id="ledger-date" value="<%= today %>" required>
     </label>
     <label>N° de reçu
       <input type="text" name="receipt_number" placeholder="0836" required>
@@ -71,6 +77,8 @@
 </section>
 
 <section class="card ledger-table-card billing-garde">
+  <h2 class="ledger-print-title">Privé Garde-Côtes<% if (filters.mois) { %> — <%= moisLabel(filters.mois) %><% } %></h2>
+
   <form method="get" action="/recus" class="ledger-filters no-print">
     <label>Recherche
       <input type="search" name="q" value="<%= filters.q %>" placeholder="Nom, N° de reçu, consultation…">
@@ -93,10 +101,23 @@
     <button class="btn" type="submit">Filtrer</button>
     <% if (filtered) { %><a class="btn" href="/recus">Réinitialiser</a><% } %>
   </form>
-
-  <h2 class="ledger-print-title">Privé Garde-Côtes<% if (filters.mois) { %> — <%= moisLabel(filters.mois) %><% } %></h2>
-  <div class="table-wrap">
-    <table class="ledger-table">
+</section>
+<%
+  const groups = [
+    { key: 'nouveau', title: 'Nouveaux reçus enregistrés' },
+    { key: 'ancien', title: 'Anciens reçus enregistrés' }
+  ];
+  groups.forEach(function(group) {
+    const groupRows = receipts.filter(function(r) { return (r.category === 'ancien' ? 'ancien' : 'nouveau') === group.key; });
+    const groupTotal = groupRows.reduce(function(sum, r) { return sum + Number(r.amount_djf || 0); }, 0);
+%>
+<section class="card ledger-table-card <%= group.key === 'ancien' ? 'ledger-old' : 'billing-garde' %>" id="ledger-<%= group.key %>">
+  <div class="card-head ledger-group-head">
+    <h2><%= group.title %></h2>
+    <div><strong><%= groupRows.length %> reçu<%= groupRows.length > 1 ? 's' : '' %></strong> · <strong><%= djf(groupTotal) %></strong></div>
+  </div>
+    <div class="table-wrap">
+    <table class="ledger-table" aria-label="<%= group.title %>">
       <thead>
         <tr>
           <th>Date</th>
@@ -112,10 +133,10 @@
         </tr>
       </thead>
       <tbody>
-        <% if (!receipts.length) { %>
+        <% if (!groupRows.length) { %>
           <tr><td colspan="10" class="muted">Aucun reçu<%= filtered ? ' pour ce filtre' : ' enregistré' %>.</td></tr>
         <% } %>
-        <% receipts.forEach(function(r) { %>
+        <% groupRows.forEach(function(r) { %>
           <tr>
             <td><%= formatDay(r.receipt_date) %></td>
             <td><%= r.receipt_number %></td>
@@ -153,16 +174,24 @@
           </tr>
         <% }) %>
       </tbody>
-      <% if (receipts.length) { %>
-        <tfoot>
+      <tfoot>
           <tr>
-            <th colspan="6">Total (<%= summary.count %> reçu<%= summary.count > 1 ? 's' : '' %>)</th>
-            <th class="num"><%= new Intl.NumberFormat('fr-FR').format(summary.totalGeneral) %></th>
+            <th colspan="6">Total (<%= groupRows.length %> reçu<%= groupRows.length > 1 ? 's' : '' %>)</th>
+            <th class="num"><%= new Intl.NumberFormat('fr-FR').format(groupTotal) %></th>
             <th colspan="3"></th>
           </tr>
         </tfoot>
-      <% } %>
     </table>
   </div>
 </section>
+<% }); %>
+<script>
+  (function () {
+    const category = document.getElementById('ledger-category');
+    const date = document.getElementById('ledger-date');
+    function syncDate() { date.required = category.value !== 'ancien'; }
+    category.addEventListener('change', syncDate);
+    syncDate();
+  })();
+</script>
 <%- include('../partials/footer') %>

@@ -29,6 +29,8 @@ function normalizeDate(value) {
   if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
   m = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
   if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  m = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2})$/);
+  if (m) return '20' + m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
   return '';
 }
 
@@ -48,8 +50,21 @@ function todayDjibouti() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Djibouti', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
 
+function parseCategory(value) {
+  const v = stripAccents(cleanText(value)).toLowerCase();
+  if (!v || ['nouveau', 'nouveaux', 'nouveaux recus', 'nouveaux recus enregistres'].includes(v)) return 'nouveau';
+  if (['ancien', 'anciens', 'anciens recus', 'anciens recus enregistres'].includes(v)) return 'ancien';
+  return null;
+}
+
+function categoryLabel(value) {
+  return value === 'ancien' ? 'Anciens reçus' : 'Nouveaux reçus';
+}
+
 /** Valide les champs d'un reçu. Retourne { ok, errors, data }. */
 function validateReceipt(input) {
+  const category = parseCategory(input.category != null ? input.category : input.categorie);
+  const rawDate = cleanText(input.receipt_date || input.date);
   const data = {
     receipt_date: normalizeDate(input.receipt_date || input.date),
     receipt_number: cleanText(input.receipt_number || input.numero_recu),
@@ -61,9 +76,12 @@ function validateReceipt(input) {
     practitioner: cleanText(input.practitioner || input.praticien) || 'Dr Omar',
     status: normalizeStatus(input.status || input.statut),
     notes: cleanText(input.notes),
+    category: category || 'nouveau',
   };
   const errors = [];
-  if (!data.receipt_date) errors.push('Date invalide.');
+  if (!category) errors.push('Catégorie invalide.');
+  // Certains anciens reçus n'ont pas de date : une date absente reste vide.
+  if (!data.receipt_date && !(category === 'ancien' && !rawDate)) errors.push('Date invalide.');
   if (!data.receipt_number) errors.push('N° de reçu obligatoire.');
   if (!data.patient_name) errors.push('Nom obligatoire.');
   return { ok: errors.length === 0, errors, data };
@@ -79,10 +97,10 @@ async function insertReceipt(db, data) {
   const existing = await findDuplicate(db, data);
   if (existing) return { inserted: false, id: existing.id };
   const result = await db.prepare(`INSERT INTO receipt_ledger
-      (receipt_date, receipt_number, patient_name, consultation, examen, imagerie, amount_djf, practitioner, status, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      (receipt_date, receipt_number, patient_name, consultation, examen, imagerie, amount_djf, practitioner, status, notes, category)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(data.receipt_date, data.receipt_number, data.patient_name, data.consultation, data.examen, data.imagerie,
-      data.amount_djf, data.practitioner, data.status, data.notes);
+      data.amount_djf, data.practitioner, data.status, data.notes, data.category === 'ancien' ? 'ancien' : 'nouveau');
   return { inserted: true, id: result.lastInsertRowid };
 }
 
@@ -135,12 +153,12 @@ function formatFrDate(iso) {
 
 /** Export CSV compatible Excel français : BOM UTF-8 + séparateur « ; ». */
 function toCsv(rows) {
-  const header = ['Date', 'N° de reçu', 'Nom', 'Consultation', 'Examen', 'Imagerie', 'Montant (DJF)', 'Praticien', 'Statut', 'Notes'];
+  const header = ['Date', 'N° de reçu', 'Nom', 'Consultation', 'Examen', 'Imagerie', 'Montant (DJF)', 'Praticien', 'Statut', 'Notes', 'Catégorie'];
   const lines = [header.map(csvCell).join(';')];
   for (const r of rows) {
     lines.push([
       formatFrDate(r.receipt_date), r.receipt_number, r.patient_name, r.consultation, r.examen, r.imagerie,
-      Number(r.amount_djf || 0), r.practitioner, statusLabel(r.status), r.notes,
+      Number(r.amount_djf || 0), r.practitioner, statusLabel(r.status), r.notes, categoryLabel(r.category),
     ].map(csvCell).join(';'));
   }
   return '\uFEFF' + lines.join('\r\n') + '\r\n';
@@ -190,10 +208,11 @@ function receiptFromCsvRow(row) {
     consultation: row.consultation || row.acte || row.service || row.motif || '',
     examen: row.examen || '',
     imagerie: row.imagerie || '',
-    montant_djf: row.montant_djf || row.montant || row.amount_djf,
+    montant_djf: row.montant_djf || row.montant_djf_ || row.montant || row.amount_djf,
     praticien: row.praticien || row.practitioner,
     statut: row.statut || row.status,
     notes: row.notes || '',
+    category: row.categorie || row.category || row.cat_gorie || '',
   };
   return validateReceipt(input);
 }
@@ -213,6 +232,7 @@ async function importCsvText(db, text) {
 module.exports = {
   STATUS_REGLE,
   STATUS_A_ENCAISSER,
+  categoryLabel,
   normalizeStatus,
   statusLabel,
   normalizeDate,

@@ -155,7 +155,7 @@ describe('Privé Garde-Côtes (/recus)', () => {
     const body = res.text;
     assert.equal(body.charCodeAt(0), 0xfeff);
     const lines = body.slice(1).trim().split('\r\n');
-    assert.equal(lines[0], 'Date;N° de reçu;Nom;Consultation;Examen;Imagerie;Montant (DJF);Praticien;Statut;Notes');
+    assert.equal(lines[0], 'Date;N° de reçu;Nom;Consultation;Examen;Imagerie;Montant (DJF);Praticien;Statut;Notes;Catégorie');
     assert.ok(lines.some((l) => l.startsWith("05/12/2026;0836;Idil Rayale Ibrahim;Changement d'appareil;;;5000;Dr Omar;Réglé;")));
   });
 
