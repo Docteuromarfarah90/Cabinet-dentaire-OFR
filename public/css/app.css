@@ -383,3 +383,30 @@ li.billing-garde > a { color: var(--billing-purple); font-weight: 600; }
 @media print {
   .ledger-old, .ledger-old * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+/* Page séparée des anciens reçus : thème jaune */
+.sidebar nav a.nav-billing-old,
+.sidebar nav a.nav-billing-old:hover,
+.sidebar nav a.nav-billing-old.active {
+  color: #1f2937; background: #facc15; border-left: 4px solid #fef08a; font-weight: 700;
+}
+.sidebar nav a.nav-billing-old.active { box-shadow: 0 0 0 2px #fff; border-left-color: #713f12; }
+.sidebar nav a.nav-billing-old:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+body.old-ledger-page { background: #fffbeb; color: #1f2937; }
+body.old-ledger-page .topbar { background: #facc15; border-bottom: 3px solid #eab308; color: #1f2937; }
+body.old-ledger-page .topbar h1,
+body.old-ledger-page .topbar .muted { color: #1f2937; }
+body.old-ledger-page .topbar .menu-toggle { color: #1f2937; background: #fff; border-color: #a16207; }
+body.old-ledger-page .site-switcher { background: #fffbeb; }
+body.old-ledger-page .card.ledger-old { background: #fffbeb; color: #1f2937; }
+body.old-ledger-page .ledger-kpis .card { border-left-width: 4px; background: #fef9c3; }
+body.old-ledger-page .ledger-kpis .stat { color: #1f2937; }
+.ledger-old .btn-primary, .ledger-old button.btn-primary {
+  background: #facc15; border-color: #a16207; color: #1f2937; font-weight: 700;
+}
+.ledger-old a:not(.btn) { color: #713f12; }
+.ledger-old input:focus, .ledger-old select:focus, .ledger-old textarea:focus {
+  border-color: #a16207; outline: 2px solid #ca8a04; outline-offset: 0;
+}
+@media print {
+  body.old-ledger-page { background: #fff; }
+}

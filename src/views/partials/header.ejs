@@ -6,7 +6,8 @@
   <title><%= title %> — <%= settings.practitioner_name %></title>
   <link rel="stylesheet" href="/public/css/app.css">
 </head>
-<body>
+<% const oldLedgerPage = typeof currentPath !== 'undefined' && currentPath && (currentPath === '/recus/anciens' || currentPath.startsWith('/recus/anciens/')); %>
+<body class="<%= oldLedgerPage ? 'old-ledger-page' : '' %>">
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -28,6 +29,7 @@
         <a href="/ordonnances" class="<%= currentPath.startsWith('/ordonnances') ? 'active' : '' %>">Ordonnances</a>
         <a href="/factures" class="<%= currentPath.startsWith('/factures') || /^\/recus\/\d+/.test(currentPath) ? 'active' : '' %>">Facturation</a>
         <a href="/recus" class="nav-billing-purple <%= currentPath === '/recus' || currentPath === '/recus/export.csv' ? 'active' : '' %>">Privé Garde-Côtes</a>
+        <a href="/recus/anciens" class="nav-billing-old <%= currentPath === '/recus/anciens' || currentPath.startsWith('/recus/anciens/') ? 'active' : '' %>">Privé Garde-Côtes (anciens)</a>
         <a href="/statistiques" class="<%= currentPath.startsWith('/statistiques') ? 'active' : '' %>">Statistiques</a>
         <a href="/rappels" class="<%= currentPath.startsWith('/rappels') ? 'active' : '' %>">Rappels</a>
         <a href="/notifications">Notifications</a>

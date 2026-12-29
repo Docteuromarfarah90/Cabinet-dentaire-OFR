@@ -126,11 +126,16 @@ function buildFilters(query = {}) {
   return { q, mois, statut, whereSql: where.length ? 'WHERE ' + where.join(' AND ') : '', params };
 }
 
-async function listReceipts(db, query = {}) {
+async function listReceipts(db, query = {}, category = null) {
   const filters = buildFilters(query);
-  const rows = await db.prepare(`SELECT * FROM receipt_ledger ${filters.whereSql} ORDER BY CAST(receipt_number AS INTEGER) ASC, receipt_number ASC, CASE WHEN receipt_date IS NULL OR receipt_date = '' THEN 1 ELSE 0 END ASC, receipt_date ASC, id ASC`)
+  const scoped = category === 'ancien' || category === 'nouveau';
+  const categorySql = category === 'ancien' ? "category = 'ancien'" : "category = 'nouveau'";
+  const whereSql = scoped
+    ? (filters.whereSql ? filters.whereSql + ' AND ' + categorySql : 'WHERE ' + categorySql)
+    : filters.whereSql;
+  const rows = await db.prepare(`SELECT * FROM receipt_ledger ${whereSql} ORDER BY CAST(receipt_number AS INTEGER) ASC, receipt_number ASC, CASE WHEN receipt_date IS NULL OR receipt_date = '' THEN 1 ELSE 0 END ASC, receipt_date ASC, id ASC`)
     .all(...filters.params);
-  const months = (await db.prepare("SELECT DISTINCT substr(receipt_date, 1, 7) AS mois FROM receipt_ledger ORDER BY mois DESC").all())
+  const months = (await db.prepare("SELECT DISTINCT substr(receipt_date, 1, 7) AS mois FROM receipt_ledger" + (scoped ? " WHERE " + categorySql : "") + " ORDER BY mois DESC").all())
     .map((r) => r.mois).filter(Boolean);
   const summary = {
     count: rows.length,

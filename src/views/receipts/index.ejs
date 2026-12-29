@@ -8,39 +8,36 @@
   if (filters.statut) exportParams.set('statut', filters.statut);
   const exportQs = exportParams.toString();
   const filtered = Boolean(filters.q || filters.mois || filters.statut);
+  const isOld = category === 'ancien';
+  const theme = isOld ? 'ledger-old' : 'billing-garde';
 %>
-<section class="card ledger-intro no-print billing-garde">
+<section class="card ledger-intro no-print <%= theme %>">
   <div class="card-head">
     <div>
-      <h2>Privé Garde-Côtes</h2>
+      <h2><%= title %></h2>
       <p class="muted">Liste indépendante des fiches patients et de la facturation. Les noms sont saisis librement, dans l’ordre Prénom puis Nom.</p>
     </div>
     <div class="actions">
-      <a class="btn btn-primary" href="/recus/export.csv<%= exportQs ? '?' + exportQs : '' %>">Exporter Excel / CSV</a>
+      <a class="btn btn-primary" href="<%= basePath %>/export.csv<%= exportQs ? '?' + exportQs : '' %>">Exporter Excel / CSV</a>
       <button class="btn" type="button" onclick="window.print()">Imprimer le tableau</button>
     </div>
   </div>
 </section>
 
-<section class="grid stats-grid ledger-kpis billing-garde">
+<section class="grid stats-grid ledger-kpis <%= theme %>">
   <div class="card"><p class="muted">Nombre de reçus</p><p class="stat"><%= summary.count %></p></div>
   <div class="card"><p class="muted">Total réglé (DJF)</p><p class="stat ledger-stat-paid"><%= djf(summary.totalRegle) %></p></div>
   <div class="card"><p class="muted">Total à encaisser (DJF)</p><p class="stat ledger-stat-due"><%= djf(summary.totalAEncaisser) %></p></div>
   <div class="card"><p class="muted">Total général (DJF)</p><p class="stat"><%= djf(summary.totalGeneral) %></p></div>
 </section>
 
-<section class="card no-print billing-garde">
+<section class="card no-print <%= theme %>">
   <h2>Ajouter un reçu</h2>
-  <form method="post" action="/recus" class="ledger-add-form">
+  <form method="post" action="<%= basePath %>" class="ledger-add-form">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-    <label>Catégorie
-      <select name="category" id="ledger-category">
-        <option value="nouveau" selected>Nouveaux reçus</option>
-        <option value="ancien">Anciens reçus</option>
-      </select>
-    </label>
+    <input type="hidden" name="category" value="<%= category %>">
     <label>Date
-      <input type="date" name="receipt_date" id="ledger-date" value="<%= today %>" required>
+      <input type="date" name="receipt_date" id="ledger-date" value="<%= today %>" <%= isOld ? '' : 'required' %>>
     </label>
     <label>N° de reçu
       <input type="text" name="receipt_number" placeholder="0836" required>
@@ -76,10 +73,10 @@
   </form>
 </section>
 
-<section class="card ledger-table-card billing-garde">
-  <h2 class="ledger-print-title">Privé Garde-Côtes<% if (filters.mois) { %> — <%= moisLabel(filters.mois) %><% } %></h2>
+<section class="card ledger-table-card <%= theme %>">
+  <h2 class="ledger-print-title"><%= title %><% if (filters.mois) { %> — <%= moisLabel(filters.mois) %><% } %></h2>
 
-  <form method="get" action="/recus" class="ledger-filters no-print">
+  <form method="get" action="<%= basePath %>" class="ledger-filters no-print">
     <label>Recherche
       <input type="search" name="q" value="<%= filters.q %>" placeholder="Nom, N° de reçu, consultation…">
     </label>
@@ -99,19 +96,15 @@
       </select>
     </label>
     <button class="btn" type="submit">Filtrer</button>
-    <% if (filtered) { %><a class="btn" href="/recus">Réinitialiser</a><% } %>
+    <% if (filtered) { %><a class="btn" href="<%= basePath %>">Réinitialiser</a><% } %>
   </form>
 </section>
 <%
-  const groups = [
-    { key: 'nouveau', title: 'Nouveaux reçus enregistrés' },
-    { key: 'ancien', title: 'Anciens reçus enregistrés' }
-  ];
-  groups.forEach(function(group) {
-    const groupRows = receipts.filter(function(r) { return (r.category === 'ancien' ? 'ancien' : 'nouveau') === group.key; });
-    const groupTotal = groupRows.reduce(function(sum, r) { return sum + Number(r.amount_djf || 0); }, 0);
+  const group = { key: category, title: isOld ? 'Anciens reçus enregistrés' : 'Nouveaux reçus enregistrés' };
+  const groupRows = receipts;
+  const groupTotal = summary.totalGeneral;
 %>
-<section class="card ledger-table-card <%= group.key === 'ancien' ? 'ledger-old' : 'billing-garde' %>" id="ledger-<%= group.key %>">
+<section class="card ledger-table-card <%= theme %>" id="ledger-<%= group.key %>">
   <div class="card-head ledger-group-head">
     <h2><%= group.title %></h2>
     <div><strong><%= groupRows.length %> reçu<%= groupRows.length > 1 ? 's' : '' %></strong> · <strong><%= djf(groupTotal) %></strong></div>
@@ -157,14 +150,16 @@
               <div class="ledger-actions">
                 <form method="post" action="/recus/<%= r.id %>/statut" class="inline-form">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                  <input type="hidden" name="q" value="<%= filters.q %>">
+                  <input type="hidden" name="page_category" value="<%= category %>">
+                <input type="hidden" name="q" value="<%= filters.q %>">
                   <input type="hidden" name="mois" value="<%= filters.mois %>">
                   <input type="hidden" name="statut" value="<%= filters.statut %>">
                   <button class="btn btn-small" type="submit"><%= r.status === 'a_encaisser' ? 'Marquer réglé' : 'Marquer à encaisser' %></button>
                 </form>
                 <form method="post" action="/recus/<%= r.id %>/supprimer" class="inline-form" onsubmit="return confirm('Supprimer le reçu n° <%= r.receipt_number %> de <%= r.patient_name %> ?');">
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                  <input type="hidden" name="q" value="<%= filters.q %>">
+                  <input type="hidden" name="page_category" value="<%= category %>">
+                <input type="hidden" name="q" value="<%= filters.q %>">
                   <input type="hidden" name="mois" value="<%= filters.mois %>">
                   <input type="hidden" name="statut" value="<%= filters.statut %>">
                   <button class="btn btn-small btn-danger" type="submit">Supprimer</button>
@@ -184,14 +179,4 @@
     </table>
   </div>
 </section>
-<% }); %>
-<script>
-  (function () {
-    const category = document.getElementById('ledger-category');
-    const date = document.getElementById('ledger-date');
-    function syncDate() { date.required = category.value !== 'ancien'; }
-    category.addEventListener('change', syncDate);
-    syncDate();
-  })();
-</script>
 <%- include('../partials/footer') %>

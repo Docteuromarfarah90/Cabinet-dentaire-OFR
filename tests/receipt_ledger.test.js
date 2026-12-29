@@ -60,7 +60,8 @@ describe('Privé Garde-Côtes (/recus)', () => {
     for (const col of ['N° de reçu', 'Date', 'Nom', 'Consultation', 'Examen', 'Imagerie', 'Montant (DJF)', 'Praticien', 'Statut', 'Actions']) {
       assert.ok(page.text.includes('<th' ) && page.text.includes('>' + col + '</th>'), 'colonne ' + col);
     }
-    const theads = page.text.match(/<thead>[\s\S]*?<\/thead>/g) || [];
+    const oldPage = await agent.get('/recus/anciens');
+    const theads = [...page.text.matchAll(/<thead>[\s\S]*?<\/thead>/g), ...oldPage.text.matchAll(/<thead>[\s\S]*?<\/thead>/g)].map((m) => m[0]);
     assert.equal(theads.length, 2);
     for (const head of theads) assert.match(head, /<th>N° de reçu<\/th>\s*<th>Date<\/th>/);
     assert.match(page.text, /action="\/recus"/);
