@@ -27,7 +27,7 @@
         <a href="/odontogramme" class="<%= currentPath.startsWith('/odontogramme') ? 'active' : '' %>">Schéma 3D FDI</a>
         <a href="/ordonnances" class="<%= currentPath.startsWith('/ordonnances') ? 'active' : '' %>">Ordonnances</a>
         <a href="/factures" class="<%= currentPath.startsWith('/factures') || /^\/recus\/\d+/.test(currentPath) ? 'active' : '' %>">Facturation</a>
-        <a href="/recus" class="<%= currentPath === '/recus' || currentPath === '/recus/export.csv' ? 'active' : '' %>">Privé Garde-Côtes</a>
+        <a href="/recus" class="nav-billing-purple <%= currentPath === '/recus' || currentPath === '/recus/export.csv' ? 'active' : '' %>">Privé Garde-Côtes</a>
         <a href="/statistiques" class="<%= currentPath.startsWith('/statistiques') ? 'active' : '' %>">Statistiques</a>
         <a href="/rappels" class="<%= currentPath.startsWith('/rappels') ? 'active' : '' %>">Rappels</a>
         <a href="/notifications">Notifications</a>
@@ -40,7 +40,7 @@
       </form>
     </aside>
     <div class="main">
-      <header class="topbar">
+      <header class="topbar <%= currentPath === '/recus' || (typeof invoice !== 'undefined' && invoice && invoice.site_key === 'garde_cotes') ? 'billing-purple-topbar' : '' %>">
         <button class="btn btn-ghost menu-toggle" type="button" id="menuToggle" aria-label="Ouvrir le menu">Menu</button>
         <div>
           <h1><%= title %></h1>

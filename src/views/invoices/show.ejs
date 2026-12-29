@@ -1,5 +1,5 @@
 <%- include('../partials/header') %>
-<section class="card <%= siteClass(invoice.site_key, 'site-card') %>">
+<section class="card <%= siteClass(invoice.site_key, 'site-card') %><%= invoice.site_key === 'garde_cotes' ? ' billing-garde' : '' %>">
   <div class="card-head">
     <div>
       <h2><%= invoice.number %></h2>
@@ -25,7 +25,7 @@
   <p>Sous-total : <%= money(invoice.subtotal, currency) %> · Remise : <%= money(invoice.discount, currency) %></p>
   <p>Total : <strong><%= money(invoice.total, currency) %></strong> · Payé : <%= money(invoice.paid_amount, currency) %> · Reste : <%= money(invoice.total - invoice.paid_amount, currency) %></p>
 </section>
-<section class="card">
+<section class="card<%= invoice.site_key === 'garde_cotes' ? ' billing-garde' : '' %>">
   <h2>Enregistrer un paiement</h2>
   <form method="post" action="/factures/<%= invoice.id %>/paiements" class="form-grid">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">

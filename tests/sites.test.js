@@ -182,4 +182,52 @@ describe('Sites Cabinet OFR (rouge) / Garde-Côtes (noir)', () => {
     assert.doesNotMatch(rx.text, /Mohamed Ambassa/);
     assert.match(rx.text, /site-badge-ofr/);
   });
+  it('applique le violet à la facturation Garde-Côtes sans changer les factures OFR, les patients ou l’agenda', async () => {
+    const fs = require('fs');
+    const path = require('path');
+    const stamp = new Date().toISOString();
+    const created = {};
+    for (const key of ['garde', 'ofr']) {
+      const inv = await db.prepare("INSERT INTO invoices (number, patient_id, issue_date, status, subtotal, total, created_at, updated_at) VALUES (?, ?, '2026-12-29', 'impayee', 5000, 5000, ?, ?)").run('FAC-COLOR-' + key, ids[key], stamp, stamp);
+      const id = inv.lastInsertRowid;
+      const pay = await db.prepare("INSERT INTO payments (invoice_id, amount, method, paid_at) VALUES (?, 1000, 'especes', ?)").run(id, stamp);
+      const rec = await db.prepare('INSERT INTO receipts (number, payment_id, invoice_id, patient_id, issued_at) VALUES (?, ?, ?, ?, ?)').run('REC-COLOR-' + key, pay.lastInsertRowid, id, ids[key], stamp);
+      created[key] = { id, receipt: rec.lastInsertRowid };
+    }
+    const list = await agent.get('/factures?site=tous');
+    assert.equal(list.status, 200);
+    const rows = list.text.match(/<tr class="site-row-(?:garde|ofr)[^"]*">[\s\S]*?<\/tr>/g) || [];
+    const gardeRow = rows.find((row) => row.includes('FAC-COLOR-garde'));
+    const ofrRow = rows.find((row) => row.includes('FAC-COLOR-ofr'));
+    assert.ok(gardeRow && ofrRow);
+    assert.ok(gardeRow.startsWith('<tr class="site-row-garde billing-garde billing-garde-row">'));
+    assert.match(gardeRow, /<span class="patient-name patient-name-garde">Mohamed Ambassa<\/span>/);
+    assert.ok(ofrRow.startsWith('<tr class="site-row-ofr">'));
+    assert.doesNotMatch(ofrRow, /billing-garde/);
+    for (const key of ['garde', 'ofr']) {
+      const c = created[key];
+      const urls = ['/factures/' + c.id, '/factures/' + c.id + '/imprimer', '/recus/' + c.receipt + '/imprimer', '/patients/' + ids[key] + '/factures/nouveau'];
+      for (const url of urls) {
+        const page = await agent.get(url);
+        assert.equal(page.status, 200, url);
+        if (key === 'garde') assert.match(page.text, /class="[^"]*\bbilling-garde\b/, url);
+        else assert.doesNotMatch(page.text, /class="[^"]*billing-(?:garde|purple-topbar)/, url);
+      }
+    }
+    const patient = await agent.get('/patients/' + ids.garde);
+    assert.match(patient.text, /site-card-garde/);
+    assert.match(patient.text, /site-badge site-badge-garde/);
+    const agenda = await agent.get('/agenda?vue=jour&date=2026-12-28&site=tous');
+    assert.equal(agenda.status, 200);
+    assert.doesNotMatch(agenda.text, /class="[^"]*billing-garde/);
+    const ledger = await agent.get('/recus');
+    assert.match(ledger.text, /topbar billing-purple-topbar/);
+    assert.match(ledger.text, /<section class="card ledger-intro no-print billing-garde">/);
+    assert.match(patient.text, /href="\/recus" class="nav-billing-purple [^"]*">Privé Garde-Côtes</);
+    const css = fs.readFileSync(path.join(__dirname, '../public/css/app.css'), 'utf8');
+    assert.match(css, /--billing-purple: #6d28d9;/);
+    assert.match(css, /--site-ofr: #c62828; --site-garde: #111827;/);
+    assert.match(css, /tr\.site-row-garde > td:first-child \{ border-left: 6px solid var\(--site-garde\); \}/);
+  });
+
 });

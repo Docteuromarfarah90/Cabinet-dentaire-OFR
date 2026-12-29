@@ -1,5 +1,5 @@
 <%- include('../partials/header') %>
-<form class="card" method="post" action="/patients/<%= patient.id %>/factures">
+<form class="card<%= patient.site_key === 'garde_cotes' ? ' billing-garde' : '' %>" method="post" action="/patients/<%= patient.id %>/factures">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <p>Patient : <strong><span class="<%= patientNameClass(patient.site_key) %>"><%= patient.first_name %> <%= patient.last_name %></span></strong></p>
   <label>Date <input type="date" name="issue_date" value="<%= new Date().toISOString().slice(0,10) %>"></label>

@@ -9,7 +9,7 @@
   const exportQs = exportParams.toString();
   const filtered = Boolean(filters.q || filters.mois || filters.statut);
 %>
-<section class="card ledger-intro no-print">
+<section class="card ledger-intro no-print billing-garde">
   <div class="card-head">
     <div>
       <h2>Privé Garde-Côtes</h2>
@@ -22,14 +22,14 @@
   </div>
 </section>
 
-<section class="grid stats-grid ledger-kpis">
+<section class="grid stats-grid ledger-kpis billing-garde">
   <div class="card"><p class="muted">Nombre de reçus</p><p class="stat"><%= summary.count %></p></div>
   <div class="card"><p class="muted">Total réglé (DJF)</p><p class="stat ledger-stat-paid"><%= djf(summary.totalRegle) %></p></div>
   <div class="card"><p class="muted">Total à encaisser (DJF)</p><p class="stat ledger-stat-due"><%= djf(summary.totalAEncaisser) %></p></div>
   <div class="card"><p class="muted">Total général (DJF)</p><p class="stat"><%= djf(summary.totalGeneral) %></p></div>
 </section>
 
-<section class="card no-print">
+<section class="card no-print billing-garde">
   <h2>Ajouter un reçu</h2>
   <form method="post" action="/recus" class="ledger-add-form">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -70,7 +70,7 @@
   </form>
 </section>
 
-<section class="card ledger-table-card">
+<section class="card ledger-table-card billing-garde">
   <form method="get" action="/recus" class="ledger-filters no-print">
     <label>Recherche
       <input type="search" name="q" value="<%= filters.q %>" placeholder="Nom, N° de reçu, consultation…">

@@ -91,7 +91,7 @@
     <h2>Factures</h2>
     <ul class="plain-list">
       <% invoices.forEach(function(inv) { %>
-        <li><a href="/factures/<%= inv.id %>"><%= inv.number %></a> · <%= INVOICE_STATUSES[inv.status] %> · <%= money(inv.total, currency) %></li>
+        <li<%= patient.site_key === 'garde_cotes' ? ' class="billing-garde"' : '' %>><a href="/factures/<%= inv.id %>"><%= inv.number %></a> · <%= INVOICE_STATUSES[inv.status] %> · <%= money(inv.total, currency) %></li>
       <% }) %>
     </ul>
   </article>

@@ -10,7 +10,7 @@
     <thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Site</th><th>Total</th><th>Payé</th><th>Statut</th></tr></thead>
     <tbody>
       <% invoices.forEach(function(inv) { %>
-        <tr class="<%= siteClass(inv.site_key) %>">
+        <tr class="<%= siteClass(inv.site_key) %><%= inv.site_key === 'garde_cotes' ? ' billing-garde billing-garde-row' : '' %>">
           <td><a href="/factures/<%= inv.id %>"><%= inv.number %></a></td>
           <td><%= formatDay(inv.issue_date) %></td>
           <td><span class="<%= patientNameClass(inv.site_key) %>"><%= inv.first_name %> <%= inv.last_name %></span></td>

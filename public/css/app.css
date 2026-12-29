@@ -313,3 +313,50 @@ strong .patient-name-garde, h2 .patient-name-garde, b .patient-name-garde { font
   .ledger-print-title { display: block; }
   .ledger-table th, .ledger-table td { white-space: normal; }
 }
+
+/* ===== Facturation Garde-Côtes et Privé Garde-Côtes : violet, limité à la facturation ===== */
+:root { --billing-purple: #6d28d9; --billing-purple-soft: #f3e8ff; }
+.sidebar nav a.nav-billing-purple,
+.sidebar nav a.nav-billing-purple:hover {
+  color: #fff; background: var(--billing-purple);
+  border-left: 4px solid #c4b5fd; font-weight: 700;
+}
+.sidebar nav a.nav-billing-purple.active {
+  color: #fff; background: var(--billing-purple); border-left-color: #fff;
+  box-shadow: 0 0 0 2px #ddd6fe;
+}
+.sidebar nav a.nav-billing-purple:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.topbar.billing-purple-topbar { border-bottom: 3px solid var(--billing-purple); }
+.topbar.billing-purple-topbar h1 { color: var(--billing-purple); }
+.card.billing-garde, .card.site-card-garde.billing-garde { border-left: 8px solid var(--billing-purple); }
+.billing-garde h1, .billing-garde h2, .card.site-card-garde.billing-garde h2,
+.billing-garde h3 { color: var(--billing-purple); }
+.billing-garde a:not(.btn) { color: var(--billing-purple); }
+tr.site-row-garde.billing-garde-row > td { background: #faf5ff; }
+tr.site-row-garde.billing-garde-row > td:first-child { border-left: 6px solid var(--billing-purple); }
+.billing-garde .site-badge-garde { background: var(--billing-purple); color: #fff; }
+.billing-garde .patient-name-garde { color: var(--site-garde); font-weight: 800; }
+.ledger-kpis.billing-garde .card { border-top: 4px solid var(--billing-purple); }
+.ledger-kpis.billing-garde .stat { color: var(--billing-purple); }
+.ledger-kpis.billing-garde .ledger-stat-paid { color: #1d6a48; }
+.ledger-kpis.billing-garde .ledger-stat-due { color: #b35c00; }
+.card.billing-garde table thead th, body.billing-garde table thead th {
+  color: var(--billing-purple); background: var(--billing-purple-soft);
+  border-bottom: 2px solid var(--billing-purple);
+}
+.billing-garde .btn-primary, .billing-garde button.btn-primary {
+  background: var(--billing-purple); border-color: var(--billing-purple); color: #fff;
+}
+.billing-garde a.btn:not(.btn-primary), .billing-garde button.btn:not(.btn-primary) {
+  border-color: #c4b5fd; color: var(--billing-purple);
+}
+.billing-garde input:focus, .billing-garde select:focus, .billing-garde textarea:focus {
+  border-color: var(--billing-purple); outline: 2px solid var(--billing-purple); outline-offset: 0;
+}
+.billing-garde .ledger-table tfoot th { color: var(--billing-purple); border-top: 2px solid var(--billing-purple); }
+body.billing-garde .print-header.site-print-garde { border-bottom: 3px solid var(--billing-purple); }
+body.billing-garde .print-header.site-print-garde pre { color: var(--billing-purple); }
+li.billing-garde > a { color: var(--billing-purple); font-weight: 600; }
+@media print {
+  .billing-garde, .billing-garde * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
