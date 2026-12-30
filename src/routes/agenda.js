@@ -13,7 +13,7 @@ async function siteForAppointment(patientId, requested, title, notes) {
   return resolvePatientSite(patient);
 }
 
-const PATIENT_CHOICES = "SELECT id, file_number, last_name, first_name, site, notes, dental_history FROM patients WHERE file_number != 'EXT-SYNC' ORDER BY last_name";
+const PATIENT_CHOICES = "SELECT id, file_number, last_name, first_name, profession AS display_patient_profession, site, notes, dental_history FROM patients WHERE file_number != 'EXT-SYNC' ORDER BY last_name";
 function decoratePatients(patients) {
   patients.forEach((p) => { p.site_key = resolvePatientSite(p); });
   return patients;
@@ -28,7 +28,7 @@ async function overlaps(start, end, excludeId) {
   return rows.filter(row => String(row.id) !== String(excludeId || ''));
 }
 async function loadRange(startIso, endIso) {
-  return await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.file_number, p.phone_country_code, p.phone_number, ${PATIENT_SITE_COLUMNS}
+  return await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, p.phone_country_code, p.phone_number, ${PATIENT_SITE_COLUMNS}
        FROM appointments a JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL AND a.start_at < ? AND a.end_at > ?
        ORDER BY a.start_at`).all(endIso, startIso);
@@ -156,7 +156,7 @@ router.post('/agenda/:id/rappel', async (req, res) => {
   return res.redirect(req.get('referer') || '/agenda');
 });
 router.get('/rappels', async (req, res) => {
-  let reminders = await getDb().prepare(`SELECT r.*, p.last_name, p.first_name, a.start_at, a.patient_id, a.site, a.title, a.notes AS appointment_notes, ${PATIENT_SITE_COLUMNS}
+  let reminders = await getDb().prepare(`SELECT r.*, p.last_name, p.first_name, p.profession AS display_patient_profession, a.start_at, a.patient_id, a.site, a.title, a.notes AS appointment_notes, ${PATIENT_SITE_COLUMNS}
        FROM reminders r
        JOIN patients p ON p.id = r.patient_id
        JOIN appointments a ON a.id = r.appointment_id

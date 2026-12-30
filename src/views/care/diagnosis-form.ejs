@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <form class="card form-grid" method="post" action="<%= diagnosis.id ? '/diagnostics/' + diagnosis.id : '/patients/' + patient.id + '/diagnostics' %>">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <p class="full">Patient : <strong><span class="<%= patientNameClass(patient.site_key) %>"><%= patient.first_name %> <%= patient.last_name %></span></strong></p>
+  <p class="full">Patient : <strong><span class="<%= patientNameClass(patient.site_key) %>"><%= patientName(patient) %></span></strong></p>
   <label class="full">Recherche CIM-10
     <input type="search" id="icdSearch" placeholder="K02, pulpite, carie…" autocomplete="off">
     <input type="hidden" name="icd10_id" id="icdId" value="<%= diagnosis.icd10_id || '' %>">

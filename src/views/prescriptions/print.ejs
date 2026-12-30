@@ -13,7 +13,7 @@
   </header>
   <h1>Ordonnance</h1>
   <p>Date : <%= formatDay(prescription.prescribed_at) %></p>
-  <p><strong><span class="<%= patientNameClass(prescription.site_key) %>"><%= prescription.first_name %> <%= prescription.last_name %></span></strong> · Dossier <%= prescription.file_number %></p>
+  <p><strong><span class="<%= patientNameClass(prescription.site_key) %>"><%= patientName(prescription) %></span></strong> · Dossier <%= prescription.file_number %></p>
   <p><%= fullAddress(prescription) %></p>
   <p><%= formatPhone(prescription.phone_country_code, prescription.phone_number) %> · <%= prescription.email %></p>
   <% if (prescription.allergies) { %><p><strong>Allergies :</strong> <%= prescription.allergies %></p><% } %>

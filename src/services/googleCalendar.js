@@ -1,5 +1,6 @@
 'use strict';
 const {getAllSettings, setSetting} = require('./settings');
+const {patientName} = require('../utils/helpers');
 const config = require('../config');
 const SCOPES = ['https://www.googleapis.com/auth/calendar', 'https://www.googleapis.com/auth/calendar.events'].join(' ');
 async function credentials() {
@@ -126,7 +127,7 @@ async function listEvents() {
 }
 function toGoogleEvent(appointment, patient, settings) {
   return {
-    summary: `${appointment.title || appointment.type} — ${patient.first_name} ${patient.last_name}`,
+    summary: `${appointment.title || appointment.type} — ${patientName(patient)}`,
     description: [`Dossier ${patient.file_number}`, `Tél. ${patient.phone_country_code} ${patient.phone_number}`, patient.email, appointment.notes || '', `cabinetAppointmentId=${appointment.id}`].filter(Boolean).join('\n'),
     location: settings.clinic_address || '',
     start: {

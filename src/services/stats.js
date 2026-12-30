@@ -160,7 +160,7 @@ async function monthlySeries(year, siteFilter = 'tous') {
   return rows;
 }
 async function loyalPatients(limit = 8, siteFilter = 'tous') {
-  const rows = await getDb().prepare(`SELECT p.id, p.file_number, p.last_name, p.first_name, p.site, p.notes, p.dental_history, COUNT(a.id) AS visits
+  const rows = await getDb().prepare(`SELECT p.id, p.file_number, p.last_name, p.first_name, p.profession AS display_patient_profession, p.site, p.notes, p.dental_history, COUNT(a.id) AS visits
        FROM patients p
        JOIN appointments a ON a.patient_id = p.id
        WHERE a.status = 'honore' AND a.deleted_at IS NULL AND p.file_number != 'EXT-SYNC'
@@ -230,7 +230,7 @@ async function dashboardToday(timezone, siteFilter = 'tous') {
   const start = `${today}T00:00:00.000Z`;
   const endDate = addDays(new Date(`${today}T00:00:00Z`), 1).toISOString().slice(0, 10);
   const end = `${endDate}T00:00:00.000Z`;
-  let appointments = await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.file_number, p.phone_country_code, p.phone_number, ${PSC}
+  let appointments = await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, p.phone_country_code, p.phone_number, ${PSC}
        FROM appointments a JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL AND a.start_at >= ? AND a.start_at < ?
        ORDER BY a.start_at`).all(start, end);

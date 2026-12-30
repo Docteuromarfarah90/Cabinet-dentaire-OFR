@@ -6,7 +6,7 @@
       <% reminders.forEach(function(r) { %>
         <tr class="<%= siteClass(r.site_key) %>">
           <td><%= formatDateTime(r.sent_at || r.created_at, timezone) %></td>
-          <td><span class="<%= patientNameClass(r.patient_site_key || r.site_key) %>"><%= r.first_name %> <%= r.last_name %></span></td>
+          <td><span class="<%= patientNameClass(r.patient_site_key || r.site_key) %>"><%= patientName(r) %></span></td>
           <td><%- include('../partials/site-badge', { siteKey: r.site_key }) %></td>
           <td><%= formatDateTime(r.start_at, timezone) %></td>
           <td><%= r.channel %></td>

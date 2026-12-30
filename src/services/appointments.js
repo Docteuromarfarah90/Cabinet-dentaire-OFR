@@ -45,14 +45,14 @@ function serializeAppointment(row, timezone) {
   };
 }
 async function listAppointmentsBetween(startIso, endIso) {
-  return await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.phone_country_code, p.phone_number, p.email
+  return await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.profession AS display_patient_profession, p.phone_country_code, p.phone_number, p.email
        FROM appointments a
        JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL AND a.start_at >= ? AND a.start_at < ?
        ORDER BY a.start_at`).all(startIso, endIso);
 }
 async function findConflicts(start, end, excludeId) {
-  const rows = await getDb().prepare(`SELECT a.id, a.start_at, a.end_at, a.type, p.last_name, p.first_name
+  const rows = await getDb().prepare(`SELECT a.id, a.start_at, a.end_at, a.type, p.last_name, p.first_name, p.profession AS display_patient_profession
        FROM appointments a JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL AND a.status NOT IN ('annule')
          AND a.start_at < ? AND a.end_at > ?`).all(end, start);
@@ -121,7 +121,7 @@ async function createAppointment(body, timezone, {force = false} = {}) {
         patient_id, title, type, status, start_at, end_at, notes, sync_source, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, 'internal', ?, ?)`).run(parsed.patientId, body.title || body.motif || null, parsed.type, parsed.status, parsed.start, parsed.end, body.notes || null, stamp, stamp);
   await pushAppointment(result.lastInsertRowid);
-  const row = await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.phone_country_code, p.phone_number, p.email
+  const row = await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.profession AS display_patient_profession, p.phone_country_code, p.phone_number, p.email
        FROM appointments a JOIN patients p ON p.id = a.patient_id WHERE a.id = ?`).get(result.lastInsertRowid);
   return await serializeAppointment(row, timezone);
 }
@@ -148,7 +148,7 @@ async function upcomingAppointments(timezone, {days = 7, limit = 20} = {}) {
 }
 async function searchPatients(query) {
   const q = `%${String(query || '').trim()}%`;
-  return (await getDb().prepare(`SELECT id, file_number, last_name, first_name, phone_country_code, phone_number, email, city, country
+  return (await getDb().prepare(`SELECT id, file_number, last_name, first_name, profession AS display_patient_profession, phone_country_code, phone_number, email, city, country
        FROM patients
        WHERE file_number != 'EXT-SYNC' AND (
          last_name LIKE ? OR first_name LIKE ? OR email LIKE ? OR phone_number LIKE ?

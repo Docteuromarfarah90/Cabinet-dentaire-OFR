@@ -43,7 +43,7 @@ async function buildCalendar(appointments, settings) {
   return `${lines.filter(Boolean).join('\r\n')}\r\n`;
 }
 async function listAppointmentsForFeed() {
-  return await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.phone_country_code, p.phone_number, p.email
+  return await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.profession AS display_patient_profession, p.phone_country_code, p.phone_number, p.email
        FROM appointments a
        JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL

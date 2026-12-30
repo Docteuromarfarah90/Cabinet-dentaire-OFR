@@ -14,7 +14,7 @@
             <span class="badge badge-stage badge-stage-<%= ph.stage %>"><%= PHOTO_STAGES[ph.stage] || ph.stage %></span>
           </div>
           <% if (photoShowPatient) { %>
-            <div><a href="/patients/<%= ph.patient_id %>#photos-buccales"><strong><span class="<%= patientNameClass(ph.site_key) %>"><%= ph.first_name %> <%= ph.last_name %></span></strong></a> <span class="muted"><%= ph.file_number %></span> <%- include('site-badge', { siteKey: ph.site_key }) %></div>
+            <div><a href="/patients/<%= ph.patient_id %>#photos-buccales"><strong><span class="<%= patientNameClass(ph.site_key) %>"><%= patientName(ph) %></span></strong></a> <span class="muted"><%= ph.file_number %></span> <%- include('site-badge', { siteKey: ph.site_key }) %></div>
           <% } %>
           <div class="muted"><%= formatDay(ph.taken_at) %><% if (ph.teeth) { %> · Dents <%= ph.teeth %><% } %></div>
           <% if (ph.notes) { %><p class="photo-notes"><%= ph.notes %></p><% } %>

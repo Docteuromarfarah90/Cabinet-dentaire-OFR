@@ -5,7 +5,7 @@
     <select name="patient_id" required>
       <option value="">Choisir un patient</option>
       <% patients.forEach(function(p) { %>
-        <option value="<%= p.id %>" <%= String(appointment.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.file_number %> — <%= p.first_name %> <%= p.last_name %></option>
+        <option value="<%= p.id %>" <%= String(appointment.patient_id) === String(p.id) ? 'selected' : '' %>><%= p.file_number %> — <%= patientName(p) %></option>
       <% }) %>
     </select>
   </label>

@@ -13,7 +13,7 @@ async function dueAppointments(offsetHours, windowMinutes = 20) {
   const target = now + offsetHours * 60 * 60 * 1000;
   const from = new Date(target - windowMinutes * 60 * 1000).toISOString();
   const to = new Date(target + windowMinutes * 60 * 1000).toISOString();
-  return await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.email, p.phone_country_code, p.phone_number, p.file_number
+  return await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.email, p.phone_country_code, p.phone_number, p.file_number
        FROM appointments a
        JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL
@@ -77,7 +77,7 @@ async function processDueReminders() {
   return sent;
 }
 async function sendManual(appointmentId) {
-  const appointment = await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.email, p.phone_country_code, p.phone_number, p.file_number
+  const appointment = await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.email, p.phone_country_code, p.phone_number, p.file_number
        FROM appointments a JOIN patients p ON p.id = a.patient_id WHERE a.id = ?`).get(appointmentId);
   if (!appointment) throw new Error('Rendez-vous introuvable');
   const results = [];
@@ -91,7 +91,7 @@ async function sendManual(appointmentId) {
 async function upcomingReminders() {
   const now = new Date().toISOString();
   const limit = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString();
-  return await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.phone_country_code, p.phone_number, p.email,
+  return await getDb().prepare(`SELECT a.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.phone_country_code, p.phone_number, p.email,
               p.site AS patient_site, p.notes AS patient_notes, p.dental_history AS patient_dental_history
        FROM appointments a JOIN patients p ON p.id = a.patient_id
        WHERE a.deleted_at IS NULL AND a.status IN ('planifie', 'confirme')

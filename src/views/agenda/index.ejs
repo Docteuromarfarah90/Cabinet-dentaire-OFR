@@ -33,7 +33,7 @@
         <h3><a href="/agenda?vue=jour&date=<%= iso %>"><%= iso.slice(8) %></a></h3>
         <% items.forEach(function(a) { %>
           <a class="cal-event <%= siteClass(a.site_key, 'site-event') %>" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
-            <%= formatTime(a.start_at, timezone) %> <span class="<%= patientNameClass(a.patient_site_key || a.site_key) %>"><%= a.first_name %> <%= a.last_name %></span><br>
+            <%= formatTime(a.start_at, timezone) %> <span class="<%= patientNameClass(a.patient_site_key || a.site_key) %>"><%= patientName(a) %></span><br>
             <%- include('../partials/site-badge', { siteKey: a.site_key }) %>
           </a>
         <% }) %>
@@ -53,7 +53,7 @@
         <% items.forEach(function(a) { %>
           <a class="cal-event <%= siteClass(a.site_key, 'site-event') %>" style="border-color:<%= APPOINTMENT_TYPES[a.type].color %>" href="/agenda/<%= a.id %>/modifier">
             <strong><%= formatTime(a.start_at, timezone) %></strong>
-            <span class="<%= patientNameClass(a.patient_site_key || a.site_key) %>"><%= a.first_name %> <%= a.last_name %></span><br>
+            <span class="<%= patientNameClass(a.patient_site_key || a.site_key) %>"><%= patientName(a) %></span><br>
             <small><%= APPOINTMENT_TYPES[a.type].label %> · <%= APPOINTMENT_STATUSES[a.status] %></small><br>
             <%- include('../partials/site-badge', { siteKey: a.site_key }) %>
           </a>
@@ -69,7 +69,7 @@
         <% appointments.forEach(function(a) { %>
           <tr class="<%= siteClass(a.site_key) %>">
             <td><%= formatTime(a.start_at, timezone) %> – <%= formatTime(a.end_at, timezone) %></td>
-            <td><a href="/patients/<%= a.patient_id %>"><span class="<%= patientNameClass(a.patient_site_key || a.site_key) %>"><%= a.first_name %> <%= a.last_name %></span></a></td>
+            <td><a href="/patients/<%= a.patient_id %>"><span class="<%= patientNameClass(a.patient_site_key || a.site_key) %>"><%= patientName(a) %></span></a></td>
             <td><%- include('../partials/site-badge', { siteKey: a.site_key }) %></td>
             <td><span class="pill" style="background:<%= APPOINTMENT_TYPES[a.type].color %>"><%= APPOINTMENT_TYPES[a.type].label %></span></td>
             <td><%= APPOINTMENT_STATUSES[a.status] %></td>

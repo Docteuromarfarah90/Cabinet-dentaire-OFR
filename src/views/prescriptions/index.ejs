@@ -7,7 +7,7 @@
       <% prescriptions.forEach(function(pr) { %>
         <tr class="<%= siteClass(pr.site_key) %>">
           <td><%= formatDay(pr.prescribed_at) %></td>
-          <td><a href="/patients/<%= pr.patient_id %>"><span class="<%= patientNameClass(pr.site_key) %>"><%= pr.first_name %> <%= pr.last_name %></span></a></td>
+          <td><a href="/patients/<%= pr.patient_id %>"><span class="<%= patientNameClass(pr.site_key) %>"><%= patientName(pr) %></span></a></td>
           <td><%- include('../partials/site-badge', { siteKey: pr.site_key }) %></td>
           <td><a href="/ordonnances/<%= pr.id %>">Ouvrir</a></td>
         </tr>

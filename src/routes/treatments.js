@@ -8,7 +8,7 @@ async function planTotal(planId) {
   return (await getDb().prepare('SELECT COALESCE(SUM(cost), 0) AS total FROM treatment_sessions WHERE plan_id = ?').get(planId)).total;
 }
 async function loadPlan(id) {
-  const plan = await getDb().prepare(`SELECT t.*, p.last_name, p.first_name, p.file_number, p.street, p.district, p.city, p.postal_code, p.country,
+  const plan = await getDb().prepare(`SELECT t.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, p.street, p.district, p.city, p.postal_code, p.country,
               p.phone_country_code, p.phone_number, p.email, ${PATIENT_SITE_COLUMNS}
        FROM treatment_plans t JOIN patients p ON p.id = t.patient_id WHERE t.id = ?`).get(id);
   if (!plan) return null;
@@ -25,7 +25,7 @@ async function loadPlan(id) {
   return plan;
 }
 router.get('/traitements', async (req, res) => {
-  let plans = await getDb().prepare(`SELECT t.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS},
+  let plans = await getDb().prepare(`SELECT t.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, ${PATIENT_SITE_COLUMNS},
               (SELECT COALESCE(SUM(cost),0) FROM treatment_sessions s WHERE s.plan_id = t.id) AS total
        FROM treatment_plans t JOIN patients p ON p.id = t.patient_id
        ORDER BY t.updated_at DESC`).all();

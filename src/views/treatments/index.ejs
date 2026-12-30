@@ -5,7 +5,7 @@
     <tbody>
       <% plans.forEach(function(plan) { %>
         <tr class="<%= siteClass(plan.site_key) %>">
-          <td><a href="/patients/<%= plan.patient_id %>"><span class="<%= patientNameClass(plan.site_key) %>"><%= plan.first_name %> <%= plan.last_name %></span></a></td>
+          <td><a href="/patients/<%= plan.patient_id %>"><span class="<%= patientNameClass(plan.site_key) %>"><%= patientName(plan) %></span></a></td>
           <td><%- include('../partials/site-badge', { siteKey: plan.site_key }) %></td>
           <td><a href="/traitements/<%= plan.id %>"><%= plan.title %></a></td>
           <td><%= PLAN_CATEGORIES[plan.category] || plan.category %></td>

@@ -10,7 +10,7 @@ async function logSync(provider, direction, action, appointmentId, status, messa
        VALUES (?, ?, ?, ?, ?, ?, ?)`).run(provider, direction, action, appointmentId || null, status, message || null, nowIso());
 }
 async function loadAppointment(id) {
-  return await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.phone_country_code, p.phone_number, p.email
+  return await getDb().prepare(`SELECT a.*, p.file_number, p.last_name, p.first_name, p.profession AS display_patient_profession, p.phone_country_code, p.phone_number, p.email
        FROM appointments a JOIN patients p ON p.id = a.patient_id WHERE a.id = ?`).get(id);
 }
 async function findOrCreateExternalPatient() {

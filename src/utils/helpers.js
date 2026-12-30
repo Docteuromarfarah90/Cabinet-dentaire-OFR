@@ -130,9 +130,35 @@ function fullAddress(patient) {
     .join(', ');
 }
 
+const MILITARY_GRADES = new Set([
+  'Soldat', 'Soldat de 1re classe', 'Caporal', 'Caporal-chef', 'Sergent',
+  'Sergent-chef', 'Adjudant', 'Adjudant-chef', 'Major', 'Aspirant',
+  'Sous-lieutenant', 'Lieutenant', 'Capitaine', 'Commandant',
+  'Lieutenant-colonel', 'Colonel', 'Général',
+  'Matelot', 'Quartier-maître', 'Second-maître', 'Maître', 'Premier maître',
+  'Maître principal', 'Enseigne de vaisseau', 'Lieutenant de vaisseau',
+  'Capitaine de corvette', 'Capitaine de frégate', 'Capitaine de vaisseau',
+].map((grade) => grade.toLocaleLowerCase('fr').normalize('NFC')));
+
+function patientMilitaryGrade(patient) {
+  if (!patient) return '';
+  // Seule la profession du patient lui-même compte ; jamais les notes ni les proches.
+  const profession = patient.display_patient_profession !== undefined
+    ? patient.display_patient_profession
+    : patient.patient_profession !== undefined ? patient.patient_profession : patient.profession;
+  const prefix = String(profession || '').split(/—|,/)[0].trim();
+  return MILITARY_GRADES.has(prefix.toLocaleLowerCase('fr').normalize('NFC')) ? prefix : '';
+}
+
 function patientName(patient) {
   if (!patient) return '';
-  return `${patient.first_name || ''} ${patient.last_name || ''}`.trim();
+  const name = [patient.first_name || '', patient.last_name || ''].join(' ').trim();
+  const grade = patientMilitaryGrade(patient);
+  if (!grade || !name) return name;
+  const lowerName = name.toLocaleLowerCase('fr');
+  const lowerGrade = grade.toLocaleLowerCase('fr');
+  if (lowerName === lowerGrade || lowerName.startsWith(lowerGrade + ' ')) return name;
+  return grade + ' ' + name;
 }
 
 function money(amount, currency = 'DJF') {

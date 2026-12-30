@@ -18,7 +18,7 @@
         <tr class="<%= siteClass(p.site_key) %>">
           <td><%= p.file_number %></td>
           <td>
-            <a href="/patients/<%= p.id %>"><span class="<%= patientNameClass(p.site_key) %>"><%= p.first_name %> <%= p.last_name %></span></a>
+            <a href="/patients/<%= p.id %>"><span class="<%= patientNameClass(p.site_key) %>"><%= patientName(p) %></span></a>
             <% if (p.allergies) { %><span class="alert-chip">Allergie</span><% } %>
           </td>
           <td><%- include('../partials/site-badge', { siteKey: p.site_key }) %></td>

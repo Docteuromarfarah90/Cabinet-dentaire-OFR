@@ -2,7 +2,7 @@
 <section class="card <%= siteClass(patient.site_key, 'site-card') %>">
   <div class="card-head">
     <div>
-      <h2><span class="<%= patientNameClass(patient.site_key) %>"><%= patient.first_name %> <%= patient.last_name %></span> <%- include('../partials/site-badge', { siteKey: patient.site_key }) %></h2>
+      <h2><span class="<%= patientNameClass(patient.site_key) %>"><%= patientName(patient) %></span> <%- include('../partials/site-badge', { siteKey: patient.site_key }) %></h2>
       <p class="muted">Dossier <%= patient.file_number %> · Site : <%= siteLabel(patient.site_key) %></p>
     </div>
     <div class="actions">

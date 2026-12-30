@@ -5,7 +5,7 @@ const {getDb} = require('../db');
 const {flash, nowIso, resolvePatientSite, filterBySite, prescriptionHeaderForSite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 async function loadPrescription(id) {
-  const prescription = await getDb().prepare(`SELECT pr.*, p.last_name, p.first_name, p.file_number, p.birth_date, p.street, p.district, p.city,
+  const prescription = await getDb().prepare(`SELECT pr.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, p.birth_date, p.street, p.district, p.city,
               p.postal_code, p.country, p.phone_country_code, p.phone_number, p.email, p.allergies, ${PATIENT_SITE_COLUMNS}
        FROM prescriptions pr JOIN patients p ON p.id = pr.patient_id WHERE pr.id = ?`).get(id);
   if (!prescription) return null;
@@ -28,7 +28,7 @@ async function saveItems(prescriptionId, body) {
   }
 }
 router.get('/ordonnances', async (req, res) => {
-  let prescriptions = await getDb().prepare(`SELECT pr.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}
+  let prescriptions = await getDb().prepare(`SELECT pr.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, ${PATIENT_SITE_COLUMNS}
        FROM prescriptions pr JOIN patients p ON p.id = pr.patient_id
        ORDER BY pr.prescribed_at DESC`).all();
   prescriptions.forEach((pr) => { pr.site_key = resolvePatientSite(pr); });

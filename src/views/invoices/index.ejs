@@ -13,7 +13,7 @@
         <tr class="<%= siteClass(inv.site_key) %><%= inv.site_key === 'garde_cotes' ? ' billing-garde billing-garde-row' : '' %>">
           <td><a href="/factures/<%= inv.id %>"><%= inv.number %></a></td>
           <td><%= formatDay(inv.issue_date) %></td>
-          <td><span class="<%= patientNameClass(inv.site_key) %>"><%= inv.first_name %> <%= inv.last_name %></span></td>
+          <td><span class="<%= patientNameClass(inv.site_key) %>"><%= patientName(inv) %></span></td>
           <td><%- include('../partials/site-badge', { siteKey: inv.site_key }) %></td>
           <td><%= money(inv.total, currency) %></td>
           <td><%= money(inv.paid_amount, currency) %></td>

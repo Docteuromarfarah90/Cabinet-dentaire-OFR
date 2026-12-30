@@ -2,7 +2,7 @@
 const express = require('express');
 const { wrapRouter } = require('../utils/asyncHandler');
 const {getDb} = require('../db');
-const {flash, isEmail, digitsOnly, nowIso, normalizeSite, resolvePatientSite, resolveAppointmentSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
+const {patientName, flash, isEmail, digitsOnly, nowIso, normalizeSite, resolvePatientSite, resolveAppointmentSite, filterBySite, PATIENT_SITE_COLUMNS} = require('../utils/helpers');
 const router = express.Router();
 async function nextFileNumber() {
   const row = await getDb().prepare("SELECT file_number FROM patients WHERE file_number LIKE 'DOS-%' ORDER BY id DESC LIMIT 1").get();
@@ -128,7 +128,7 @@ router.get('/patients/:id', async (req, res) => {
   });
   photos.forEach((ph) => { ph.site_key = patient.site_key; });
   res.render('patients/show', {
-    title: `${patient.first_name} ${patient.last_name}`,
+    title: patientName(patient),
     patient,
     diagnoses,
     plans,

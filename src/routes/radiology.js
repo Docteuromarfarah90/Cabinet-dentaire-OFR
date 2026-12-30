@@ -49,7 +49,7 @@ async function sendRadiographImage(req, res) {
 router.get('/radiologie', async (req, res) => {
   const radiographs = await getDb()
     .prepare(
-      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}
+      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, ${PATIENT_SITE_COLUMNS}
        FROM radiographs r JOIN patients p ON p.id = r.patient_id
        ORDER BY r.taken_at DESC`
     )
@@ -152,7 +152,7 @@ router.get('/radiology/:id/image', sendRadiographImage);
 router.get('/radiologie/:id', async (req, res) => {
   const radio = await getDb()
     .prepare(
-      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}, c.code AS icd_code, c.label_fr AS icd_label,
+      `SELECT ${RADIOGRAPH_LIST_COLUMNS}, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, ${PATIENT_SITE_COLUMNS}, c.code AS icd_code, c.label_fr AS icd_label,
               a.code AS ccam_code, a.label_fr AS ccam_label, t.title AS plan_title
        FROM radiographs r
        JOIN patients p ON p.id = r.patient_id

@@ -65,7 +65,7 @@ function teethList(value) {
 
 async function listPatients() {
   return getDb()
-    .prepare('SELECT id, file_number, last_name, first_name, site, notes, dental_history FROM patients ORDER BY last_name, first_name')
+    .prepare('SELECT id, file_number, last_name, first_name, profession AS display_patient_profession, site, notes, dental_history FROM patients ORDER BY last_name, first_name')
     .all();
 }
 

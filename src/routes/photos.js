@@ -91,7 +91,7 @@ const LIST_COLUMNS = `c.id, c.patient_id, c.category, c.stage, c.taken_at, c.tee
 
 async function listPatients() {
   return getDb()
-    .prepare('SELECT id, file_number, last_name, first_name, site, notes, dental_history FROM patients ORDER BY last_name, first_name')
+    .prepare('SELECT id, file_number, last_name, first_name, profession AS display_patient_profession, site, notes, dental_history FROM patients ORDER BY last_name, first_name')
     .all();
 }
 
@@ -117,7 +117,7 @@ router.get('/photos', async (req, res) => {
   }
   const photos = await getDb()
     .prepare(
-      `SELECT ${LIST_COLUMNS}, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS}
+      `SELECT ${LIST_COLUMNS}, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, ${PATIENT_SITE_COLUMNS}
        FROM clinical_photos c JOIN patients p ON p.id = c.patient_id
        ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
        ORDER BY c.taken_at DESC, c.id DESC`

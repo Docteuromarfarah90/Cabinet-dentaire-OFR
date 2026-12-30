@@ -3,7 +3,7 @@
   <div class="card-head">
     <div>
       <h2><%= invoice.number %></h2>
-      <p><span class="<%= patientNameClass(invoice.site_key) %>"><%= invoice.first_name %> <%= invoice.last_name %></span> <%- include('../partials/site-badge', { siteKey: invoice.site_key }) %> · <%= INVOICE_STATUSES[invoice.status] %></p>
+      <p><span class="<%= patientNameClass(invoice.site_key) %>"><%= patientName(invoice) %></span> <%- include('../partials/site-badge', { siteKey: invoice.site_key }) %> · <%= INVOICE_STATUSES[invoice.status] %></p>
     </div>
     <a class="btn btn-primary" href="/factures/<%= invoice.id %>/imprimer">Imprimer</a>
   </div>

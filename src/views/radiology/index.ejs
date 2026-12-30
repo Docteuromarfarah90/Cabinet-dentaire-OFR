@@ -8,7 +8,7 @@
       <% radiographs.forEach(function(r) { %>
         <tr class="<%= siteClass(r.site_key) %>">
           <td><%= formatDay(r.taken_at) %></td>
-          <td><a href="/patients/<%= r.patient_id %>"><span class="<%= patientNameClass(r.site_key) %>"><%= r.first_name %> <%= r.last_name %></span></a></td>
+          <td><a href="/patients/<%= r.patient_id %>"><span class="<%= patientNameClass(r.site_key) %>"><%= patientName(r) %></span></a></td>
           <td><%- include('../partials/site-badge', { siteKey: r.site_key }) %></td>
           <td><%= RADIO_TYPES[r.type] %></td>
           <td><%= r.teeth || '—' %></td>

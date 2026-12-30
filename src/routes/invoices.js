@@ -15,7 +15,7 @@ async function refreshInvoice(invoiceId) {
   await getDb().prepare('UPDATE invoices SET subtotal=?, total=?, paid_amount=?, status=?, updated_at=? WHERE id=?').run(subtotal, total, paid, status, nowIso(), invoiceId);
 }
 async function loadInvoice(id) {
-  const invoice = await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number, p.street, p.district, p.city, p.postal_code, p.country,
+  const invoice = await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, p.street, p.district, p.city, p.postal_code, p.country,
               p.phone_country_code, p.phone_number, p.email, ${PATIENT_SITE_COLUMNS}
        FROM invoices i JOIN patients p ON p.id = i.patient_id WHERE i.id = ?`).get(id);
   if (!invoice) return null;
@@ -27,8 +27,8 @@ async function loadInvoice(id) {
 }
 router.get('/factures', async (req, res) => {
   const status = req.query.statut;
-  let invoices = status ? await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS} FROM invoices i
-           JOIN patients p ON p.id = i.patient_id WHERE i.status = ? ORDER BY i.issue_date DESC`).all(status) : await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.file_number, ${PATIENT_SITE_COLUMNS} FROM invoices i
+  let invoices = status ? await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, ${PATIENT_SITE_COLUMNS} FROM invoices i
+           JOIN patients p ON p.id = i.patient_id WHERE i.status = ? ORDER BY i.issue_date DESC`).all(status) : await getDb().prepare(`SELECT i.*, p.last_name, p.first_name, p.profession AS display_patient_profession, p.file_number, ${PATIENT_SITE_COLUMNS} FROM invoices i
            JOIN patients p ON p.id = i.patient_id ORDER BY i.issue_date DESC`).all();
   invoices.forEach((inv) => { inv.site_key = resolvePatientSite(inv); });
   invoices = filterBySite(invoices, res.locals.siteFilter);
@@ -129,7 +129,7 @@ router.get('/factures/:id/imprimer', async (req, res) => {
 });
 router.get('/recus/:id/imprimer', async (req, res) => {
   const receipt = await getDb().prepare(`SELECT r.*, p.amount, p.method, p.paid_at, i.number AS invoice_number, i.total, i.paid_amount,
-              pt.last_name, pt.first_name, pt.file_number, pt.street, pt.district, pt.city, pt.postal_code, pt.country,
+              pt.last_name, pt.first_name, pt.profession AS display_patient_profession, pt.file_number, pt.street, pt.district, pt.city, pt.postal_code, pt.country,
               pt.phone_country_code, pt.phone_number, pt.email,
               pt.site AS patient_site, pt.notes AS patient_notes, pt.dental_history AS patient_dental_history
        FROM receipts r

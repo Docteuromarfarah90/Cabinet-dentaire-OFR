@@ -49,7 +49,7 @@ router.post('/patients/:id/diagnostics', async (req, res) => {
   return res.redirect(`/patients/${req.params.id}`);
 });
 router.get('/diagnostics/:id/modifier', async (req, res) => {
-  const diagnosis = await getDb().prepare(`SELECT d.*, c.code, c.label_fr, p.last_name, p.first_name, p.id AS patient_id, ${PATIENT_SITE_COLUMNS}
+  const diagnosis = await getDb().prepare(`SELECT d.*, c.code, c.label_fr, p.last_name, p.first_name, p.profession AS display_patient_profession, p.id AS patient_id, ${PATIENT_SITE_COLUMNS}
        FROM patient_diagnoses d
        JOIN icd10_codes c ON c.id = d.icd10_id
        JOIN patients p ON p.id = d.patient_id
@@ -65,6 +65,7 @@ router.get('/diagnostics/:id/modifier', async (req, res) => {
       id: diagnosis.patient_id,
       last_name: diagnosis.last_name,
       first_name: diagnosis.first_name,
+      display_patient_profession: diagnosis.display_patient_profession,
       site_key: resolvePatientSite(diagnosis)
     },
     diagnosis,

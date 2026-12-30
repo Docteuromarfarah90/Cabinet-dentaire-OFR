@@ -83,7 +83,7 @@ describe('Sites Cabinet OFR (rouge) / Garde-Côtes (noir)', () => {
     assert.match(page.text, /site-row-ofr/);
     assert.match(page.text, /site-row-garde/);
     assert.match(page.text, /<span class="patient-name patient-name-garde">Mohamed Ambassa<\/span>/);
-    assert.match(page.text, /<span class="patient-name patient-name-garde">Kadar Ali Abdellahi<\/span>/);
+    assert.match(page.text, /<span class="patient-name patient-name-garde">Sous-lieutenant Kadar Ali Abdellahi<\/span>/);
     assert.match(page.text, /<span class="patient-name">Omar Khair Abdi Mohamed<\/span>/);
   });
 
