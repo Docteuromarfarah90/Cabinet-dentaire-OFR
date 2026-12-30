@@ -520,3 +520,52 @@ a.btn.ledger-year-link { background: var(--year-color); border-color: var(--year
   .rs-page .card { break-inside: avoid; }
   .rs-page .rs-table-scroll { max-height: none; }
 }
+
+/* Application installable : marges pour l'encoche et la barre d'accueil */
+.install-card { width: min(600px, 100%); margin: 1rem auto; }
+.install-card h1 { font-size: 1.5rem; margin: 0; }
+.install-card ol { padding-left: 1.4rem; display: grid; gap: 0.4rem; }
+@media screen {
+  .topbar {
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    padding-right: calc(1.4rem + env(safe-area-inset-right, 0px));
+    padding-left: calc(1.4rem + env(safe-area-inset-left, 0px));
+  }
+  .sidebar {
+    padding-top: calc(1.2rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(1.2rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1.2rem + env(safe-area-inset-right, 0px));
+  }
+  .site-switcher {
+    padding-left: calc(1.2rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1.2rem + env(safe-area-inset-right, 0px));
+  }
+  .content {
+    padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(1.2rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1.2rem + env(safe-area-inset-right, 0px));
+  }
+  .login-page {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .print-page {
+    padding-top: calc(16mm + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(16mm + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(16mm + env(safe-area-inset-left, 0px));
+    padding-right: calc(16mm + env(safe-area-inset-right, 0px));
+  }
+  main .flash { margin-left: calc(1rem + env(safe-area-inset-left, 0px)); }
+  .main > .flash {
+    margin-left: calc(1rem + env(safe-area-inset-left, 0px));
+    margin-right: calc(1rem + env(safe-area-inset-right, 0px));
+  }
+}
+@media screen and (max-width: 980px) {
+  .content {
+    padding-top: 0.8rem;
+    padding-bottom: calc(0.8rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(0.8rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(0.8rem + env(safe-area-inset-right, 0px));
+  }
+}

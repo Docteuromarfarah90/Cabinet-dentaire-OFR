@@ -1,4 +1,8 @@
 <%- include('../partials/header') %>
+<section class="card card-head">
+  <div><strong>Application sur téléphone ou tablette</strong><p class="muted">Ajoutez le cabinet à l’écran d’accueil de votre iPhone, iPad ou appareil Android.</p></div>
+  <a class="btn" href="/installer">Installer l’application</a>
+</section>
 <form class="card form-grid" method="post" action="/parametres">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <h2 class="full">Cabinet</h2>

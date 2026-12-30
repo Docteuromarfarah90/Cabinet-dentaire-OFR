@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Connexion — Cabinet dentaire</title>
   <link rel="stylesheet" href="/public/css/app.css">
+  <%- include('partials/pwa-head') %>
 </head>
 <body class="login-page">
   <form class="login-card" method="post" action="/connexion">
@@ -26,6 +27,7 @@
     </label>
     <button class="btn btn-primary" type="submit">Se connecter</button>
     <% if (!isProduction) { %><p class="muted">Démonstration : <code>omar</code> / <code>Cabinet2026!</code></p><% } %>
+    <p class="muted"><a href="/installer">Installer l’application</a></p>
   </form>
 </body>
 </html>

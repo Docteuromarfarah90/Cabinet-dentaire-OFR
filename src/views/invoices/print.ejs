@@ -2,8 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><%= invoice.number %></title>
   <link rel="stylesheet" href="/public/css/app.css">
+  <%- include('../partials/pwa-head') %>
 </head>
 <body class="print-page<%= invoice.site_key === 'garde_cotes' ? ' billing-garde' : '' %>">
   <header class="print-header <%= siteClass(invoice.site_key, 'site-print') %>">

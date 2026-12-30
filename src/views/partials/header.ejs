@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title><%= title %> — <%= settings.practitioner_name %></title>
   <link rel="stylesheet" href="/public/css/app.css">
+  <%- include('pwa-head') %>
 </head>
 <% const oldLedgerPage = typeof currentPath !== 'undefined' && currentPath && (currentPath === '/recus/anciens' || currentPath.startsWith('/recus/anciens/')); %>
 <% const ledgerSections = typeof receiptSections !== 'undefined' ? receiptSections : []; %>
@@ -41,6 +42,7 @@
         <a href="/rappels" class="<%= currentPath.startsWith('/rappels') ? 'active' : '' %>">Rappels</a>
         <a href="/notifications">Notifications</a>
         <a href="/parametres" class="<%= currentPath.startsWith('/parametres') ? 'active' : '' %>">Paramètres</a>
+        <a href="/installer">Installer l’application</a>
         <a href="/api/docs" target="_blank" rel="noopener">API / Swagger</a>
       </nav>
       <form method="post" action="/deconnexion" class="logout-form">

@@ -2,9 +2,11 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ordonnance</title>
   <link rel="stylesheet" href="/public/css/app.css">
   <style>@page { size: <%= format === 'a5' ? 'A5' : 'A4' %>; margin: 12mm; }</style>
+  <%- include('../partials/pwa-head') %>
 </head>
 <body class="print-page <%= format %>">
   <header class="print-header <%= siteClass(prescription.site_key, 'site-print') %>">

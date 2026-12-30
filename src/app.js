@@ -47,6 +47,7 @@ async function createApp() {
   );
   app.use(express.urlencoded({ extended: true, limit: '2mb' }));
   app.use(express.json({ limit: '20mb' }));
+  app.use(require('./routes/pwa'));
   app.use('/public', express.static(path.join(config.root, 'public')));
   app.use('/api', rateLimit());
   app.use(require('./routes/rest'));
@@ -57,14 +58,24 @@ async function createApp() {
       resave: false,
       saveUninitialized: false,
       store: new SqliteSessionStore(),
+      rolling: true,
       cookie: {
         httpOnly: true,
         sameSite: 'lax',
         secure: config.env === 'production',
-        maxAge: 12 * 60 * 60 * 1000,
+        maxAge: 30 * 24 * 60 * 60 * 1000,
       },
     })
   );
+  // Prolonge les sessions authentifiées créées avant ce changement.
+  app.use((req, _res, next) => {
+    const duration = 30 * 24 * 60 * 60 * 1000;
+    if (req.session && req.session.user && req.session.cookie && req.session.cookie.originalMaxAge !== duration) {
+      req.session.cookie.maxAge = duration;
+      req.session.cookie.originalMaxAge = duration;
+    }
+    next();
+  });
   app.use(attachUser);
   // Sélecteur global de site : ?site=tous|ofr|garde_cotes mémorisé dans la session.
   app.use((req, res, next) => {
