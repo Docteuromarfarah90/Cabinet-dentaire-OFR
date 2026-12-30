@@ -58,9 +58,9 @@ router.get('/patients', async (req, res) => {
            last_name LIKE ? OR first_name LIKE ? OR email LIKE ? OR phone_number LIKE ?
            OR file_number LIKE ? OR (phone_country_code || phone_number) LIKE ?
          )
-         ORDER BY last_name, first_name`).all(like, like, like, like, like, like);
+         ORDER BY id DESC`).all(like, like, like, like, like, like);
   } else {
-    patients = await getDb().prepare("SELECT * FROM patients WHERE file_number != 'EXT-SYNC' ORDER BY last_name, first_name").all();
+    patients = await getDb().prepare("SELECT * FROM patients WHERE file_number != 'EXT-SYNC' ORDER BY id DESC").all();
   }
   patients.forEach((patient) => {
     patient.site_key = resolvePatientSite(patient);
