@@ -1,0 +1,45 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<section class="stats-grid">
+  <div class="card stat"><span class="muted">Patients</span><strong><%= counts.ortho_patients %></strong></div>
+  <div class="card stat"><span class="muted">Consultations</span><strong><%= counts.ortho_consultations %></strong></div>
+  <div class="card stat"><span class="muted">Rendez-vous</span><strong><%= counts.ortho_appointments %></strong></div>
+  <div class="card stat"><span class="muted">Reste à payer</span><strong><%= djf(billed - paid) %></strong></div>
+</section>
+<section class="card">
+  <div class="card-head">
+    <form method="get" action="/orthopedie" class="search-inline">
+      <input type="search" name="q" value="<%= q %>" placeholder="Prénom, nom, téléphone, n° de dossier">
+      <button class="btn" type="submit">Rechercher</button>
+    </form>
+    <a class="btn btn-primary" href="/orthopedie/patients/nouveau">Nouveau patient</a>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Dossier</th><th>Patient</th><th>Naissance</th><th>Téléphone</th><th>Diagnostic</th><th></th></tr></thead>
+    <tbody>
+      <% patients.forEach(function(p) { %>
+        <tr>
+          <td><%= p.file_number %></td>
+          <td><a href="/orthopedie/patients/<%= p.id %>"><%= orthoName(p) %></a></td>
+          <td><%= formatDay(p.birth_date) %></td>
+          <td><%= p.phone_number ? '+253 ' + p.phone_number : '' %></td>
+          <td><%= p.diagnosis || '' %></td>
+          <td><a href="/orthopedie/patients/<%= p.id %>/modifier">Modifier</a></td>
+        </tr>
+      <% }) %>
+      <% if (!patients.length) { %><tr><td colspan="6" class="muted">Aucun patient en orthopédie pour le moment.</td></tr><% } %>
+    </tbody>
+  </table>
+  </div>
+</section>
+<section class="card">
+  <div class="card-head"><h2>Prochains rendez-vous</h2><a class="btn" href="/orthopedie/agenda/nouveau">Nouveau rendez-vous</a></div>
+  <ul class="plain-list">
+    <% upcoming.forEach(function(a) { %>
+      <li><%= localLabel(a.start_at) %> — <a href="/orthopedie/patients/<%= a.patient_id %>"><%= orthoName(a) %></a> · <%= ORTHO_APPT_TYPES[a.type] %></li>
+    <% }) %>
+    <% if (!upcoming.length) { %><li class="muted">Aucun rendez-vous à venir.</li><% } %>
+  </ul>
+</section>
+<%- include('../partials/footer') %>

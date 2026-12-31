@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<section class="card">
+  <div class="card-head"><h2>Consultations d’orthopédie</h2><a class="btn" href="/orthopedie">Choisir un patient</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Patient</th><th>Motif</th><th>Diagnostic</th><th>Traitement / geste</th><th></th></tr></thead>
+    <tbody>
+    <% consultations.forEach(function(c) { %>
+      <tr><td><%= formatDay(c.consulted_at) %></td><td><a href="/orthopedie/patients/<%= c.patient_id %>"><%= orthoName(c) %></a></td><td><%= c.motif || '' %></td><td><%= c.diagnostic || '' %></td><td><%= c.traitement || '' %></td><td><a href="/orthopedie/consultations/<%= c.id %>/modifier">Modifier</a></td></tr>
+    <% }) %>
+    <% if (!consultations.length) { %><tr><td colspan="6" class="muted">Aucune consultation. Ouvrez la fiche d’un patient pour en ajouter une.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/footer') %>

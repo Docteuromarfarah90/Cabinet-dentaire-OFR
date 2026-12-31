@@ -1,0 +1,30 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<% function rows(list) { %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date et heure</th><th>Patient</th><th>Téléphone</th><th>Type</th><th>Statut</th><th>Notes</th><th></th></tr></thead>
+    <tbody>
+    <% list.forEach(function(a) { %>
+      <tr>
+        <td><%= localLabel(a.start_at) %></td>
+        <td><a href="/orthopedie/patients/<%= a.patient_id %>"><%= orthoName(a) %></a></td>
+        <td><%= a.phone_number ? '+253 ' + a.phone_number : '' %></td>
+        <td><span class="pill ortho-type-<%= a.type %>"><%= ORTHO_APPT_TYPES[a.type] %></span></td>
+        <td><%= ORTHO_APPT_STATUSES[a.status] || a.status %></td>
+        <td><%= a.notes || '' %></td>
+        <td><a href="/orthopedie/agenda/<%= a.id %>/modifier">Modifier</a>
+          <form method="post" action="/orthopedie/agenda/<%= a.id %>/supprimer" class="inline-form" onsubmit="return confirm('Supprimer ce rendez-vous ?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-small btn-danger" type="submit">Supprimer</button></form></td>
+      </tr>
+    <% }) %>
+    <% if (!list.length) { %><tr><td colspan="7" class="muted">Aucun rendez-vous.</td></tr><% } %>
+    </tbody>
+  </table></div>
+<% } %>
+<section class="card">
+  <div class="card-head"><h2>Agenda d’orthopédie — <%= ORTHO_DOCTOR %></h2><a class="btn btn-primary" href="/orthopedie/agenda/nouveau">Nouveau rendez-vous</a></div>
+  <h3>À venir</h3>
+  <% rows(upcoming) %>
+  <h3>Passés</h3>
+  <% rows(past) %>
+</section>
+<%- include('../partials/footer') %>

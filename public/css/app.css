@@ -569,3 +569,17 @@ a.btn.ledger-year-link { background: var(--year-color); border-color: var(--year
     padding-right: calc(0.8rem + env(safe-area-inset-right, 0px));
   }
 }
+
+/* Module Orthopédie — Docteur Barkat */
+.nav-orthopedie { border-left: 4px solid #0f766e; }
+.ortho-banner { background: #0f766e; color: #fff; padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.6rem; }
+.ortho-banner small { opacity: 0.9; }
+.ortho-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.ortho-tabs a { padding: 0.45rem 0.8rem; border-radius: 999px; background: #e6f4f1; color: #0f766e; text-decoration: none; font-weight: 600; }
+.ortho-tabs a.active { background: #0f766e; color: #fff; }
+.ortho-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 0.8rem; margin: 0; }
+.ortho-dl dt { font-weight: 600; }
+.ortho-dl dd { margin: 0; white-space: pre-line; }
+.ortho-type-chirurgie { background: #fee2e2; color: #991b1b; }
+.ortho-type-controle { background: #e0f2fe; color: #075985; }
+@media (max-width: 600px) { .ortho-dl { grid-template-columns: 1fr; } .ortho-dl dd { margin-bottom: 0.4rem; } }

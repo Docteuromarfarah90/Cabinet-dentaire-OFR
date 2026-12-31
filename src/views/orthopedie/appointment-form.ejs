@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<form class="card form-grid" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="full">Rendez-vous d’orthopédie</h2>
+  <% if (!patients.length) { %><p class="full muted">Aucun patient en orthopédie. <a href="/orthopedie/patients/nouveau">Créez d’abord un patient</a>.</p><% } %>
+  <label>Patient
+    <select name="patient_id" required>
+      <option value="">— Choisir —</option>
+      <% patients.forEach(function(p) { %>
+        <option value="<%= p.id %>" <%= Number(appointment.patient_id) === p.id ? 'selected' : '' %>><%= orthoName(p) %> (<%= p.file_number %>)</option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Date et heure <input type="datetime-local" name="start_at" required value="<%= appointment.start_at || '' %>"></label>
+  <label>Type
+    <select name="type">
+      <% Object.keys(ORTHO_APPT_TYPES).forEach(function(k) { %><option value="<%= k %>" <%= appointment.type === k ? 'selected' : '' %>><%= ORTHO_APPT_TYPES[k] %></option><% }) %>
+    </select>
+  </label>
+  <label>Durée (minutes) <input type="number" name="duration_min" min="5" step="5" value="<%= appointment.duration_min || 30 %>"></label>
+  <label>Statut
+    <select name="status">
+      <% Object.keys(ORTHO_APPT_STATUSES).forEach(function(k) { %><option value="<%= k %>" <%= appointment.status === k ? 'selected' : '' %>><%= ORTHO_APPT_STATUSES[k] %></option><% }) %>
+    </select>
+  </label>
+  <label class="full">Notes <textarea name="notes" rows="2"><%= appointment.notes || '' %></textarea></label>
+  <div class="full actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="/orthopedie/agenda">Annuler</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<form class="card form-grid" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="full">Consultation — <%= orthoName(patient) %></h2>
+  <label>Date <input type="date" name="consulted_at" required value="<%= consultation.consulted_at || orthoToday %>"></label>
+  <label class="full">Motif <textarea name="motif" rows="2"><%= consultation.motif || '' %></textarea></label>
+  <label class="full">Examen <textarea name="examen" rows="3"><%= consultation.examen || '' %></textarea></label>
+  <label class="full">Diagnostic <textarea name="diagnostic" rows="2"><%= consultation.diagnostic || '' %></textarea></label>
+  <label class="full">Traitement ou geste chirurgical <textarea name="traitement" rows="3"><%= consultation.traitement || '' %></textarea></label>
+  <label class="full">Notes <textarea name="notes" rows="2"><%= consultation.notes || '' %></textarea></label>
+  <div class="full actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="/orthopedie/patients/<%= patient.id %>">Annuler</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

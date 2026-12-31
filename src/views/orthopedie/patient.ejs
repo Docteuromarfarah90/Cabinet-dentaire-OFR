@@ -1,0 +1,94 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2><%= orthoName(patient) %></h2>
+      <p class="muted"><%= patient.file_number %> · Orthopédie · <%= ORTHO_DOCTOR %></p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/orthopedie/patients/<%= patient.id %>/modifier">Modifier</a>
+      <a class="btn btn-primary" href="/orthopedie/patients/<%= patient.id %>/consultations/nouveau">Nouvelle consultation</a>
+      <a class="btn" href="/orthopedie/agenda/nouveau?patient=<%= patient.id %>">Rendez-vous</a>
+      <a class="btn" href="/orthopedie/patients/<%= patient.id %>/ordonnances/nouveau">Ordonnance</a>
+      <a class="btn" href="/orthopedie/patients/<%= patient.id %>/factures/nouveau">Facture</a>
+    </div>
+  </div>
+  <div class="two-col">
+    <dl class="ortho-dl">
+      <dt>Date de naissance</dt><dd><%= formatDay(patient.birth_date) || '—' %></dd>
+      <dt>Téléphone</dt><dd><%= patient.phone_number ? '+253 ' + patient.phone_number : '—' %></dd>
+      <dt>Adresse</dt><dd><%= patient.address || '—' %></dd>
+      <dt>Profession</dt><dd><%= patient.profession || '—' %></dd>
+    </dl>
+    <dl class="ortho-dl">
+      <dt>Antécédents orthopédiques</dt><dd><%= patient.history || '—' %></dd>
+      <dt>Diagnostic</dt><dd><%= patient.diagnosis || '—' %></dd>
+      <dt>Notes</dt><dd><%= patient.notes || '—' %></dd>
+    </dl>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Consultations</h2><a class="btn" href="/orthopedie/patients/<%= patient.id %>/consultations/nouveau">Ajouter</a></div>
+  <% consultations.forEach(function(c) { %>
+    <article class="session-card">
+      <div class="card-head"><strong><%= formatDay(c.consulted_at) %></strong>
+        <span><a href="/orthopedie/consultations/<%= c.id %>/modifier">Modifier</a>
+        <form method="post" action="/orthopedie/consultations/<%= c.id %>/supprimer" class="inline-form" onsubmit="return confirm('Supprimer cette consultation ?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-small btn-danger" type="submit">Supprimer</button></form></span></div>
+      <p><strong>Motif :</strong> <%= c.motif || '—' %></p>
+      <p><strong>Examen :</strong> <%= c.examen || '—' %></p>
+      <p><strong>Diagnostic :</strong> <%= c.diagnostic || '—' %></p>
+      <p><strong>Traitement / geste chirurgical :</strong> <%= c.traitement || '—' %></p>
+      <% if (c.notes) { %><p><strong>Notes :</strong> <%= c.notes %></p><% } %>
+    </article>
+  <% }) %>
+  <% if (!consultations.length) { %><p class="muted">Aucune consultation.</p><% } %>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Rendez-vous</h2><a class="btn" href="/orthopedie/agenda/nouveau?patient=<%= patient.id %>">Ajouter</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Type</th><th>Statut</th><th>Notes</th><th></th></tr></thead>
+    <tbody>
+    <% appointments.forEach(function(a) { %>
+      <tr><td><%= localLabel(a.start_at) %></td><td><%= ORTHO_APPT_TYPES[a.type] %></td><td><%= ORTHO_APPT_STATUSES[a.status] || a.status %></td><td><%= a.notes || '' %></td><td><a href="/orthopedie/agenda/<%= a.id %>/modifier">Modifier</a></td></tr>
+    <% }) %>
+    <% if (!appointments.length) { %><tr><td colspan="5" class="muted">Aucun rendez-vous.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Ordonnances</h2><a class="btn" href="/orthopedie/patients/<%= patient.id %>/ordonnances/nouveau">Ajouter</a></div>
+  <ul class="plain-list">
+    <% prescriptions.forEach(function(pr) { %>
+      <li><a href="/orthopedie/ordonnances/<%= pr.id %>">Ordonnance du <%= formatDay(pr.prescribed_at) %></a> · <a href="/orthopedie/ordonnances/<%= pr.id %>/imprimer" target="_blank">Imprimer</a></li>
+    <% }) %>
+    <% if (!prescriptions.length) { %><li class="muted">Aucune ordonnance.</li><% } %>
+  </ul>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Facturation</h2><a class="btn" href="/orthopedie/patients/<%= patient.id %>/factures/nouveau">Nouvelle facture</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>N°</th><th>Date</th><th>Objet</th><th>Montant</th><th>Payé</th><th>Reste à payer</th></tr></thead>
+    <tbody>
+    <% invoices.forEach(function(i) { %>
+      <tr><td><a href="/orthopedie/factures/<%= i.id %>"><%= i.number %></a></td><td><%= formatDay(i.invoice_date) %></td><td><%= i.description || '' %></td><td><%= djf(i.amount_djf) %></td><td><%= djf(i.paid) %></td><td><strong><%= djf(i.amount_djf - i.paid) %></strong></td></tr>
+    <% }) %>
+    <% if (!invoices.length) { %><tr><td colspan="6" class="muted">Aucune facture.</td></tr><% } %>
+    </tbody>
+  </table></div>
+  <% if (invoices.length) { const tb = invoices.reduce(function(s, i) { return s + i.amount_djf; }, 0); const tp = invoices.reduce(function(s, i) { return s + i.paid; }, 0); %>
+    <p>Total : <%= djf(tb) %> · Payé : <%= djf(tp) %> · <strong>Reste à payer : <%= djf(tb - tp) %></strong></p>
+  <% } %>
+</section>
+
+<section class="card">
+  <form method="post" action="/orthopedie/patients/<%= patient.id %>/supprimer" onsubmit="return confirm('Supprimer ce patient et tout son dossier d’orthopédie ?')">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn-danger" type="submit">Supprimer ce patient d’orthopédie</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

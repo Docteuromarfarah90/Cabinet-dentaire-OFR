@@ -1,0 +1,10 @@
+<div class="ortho-banner">
+  <div><strong><%= ORTHO_DOCTOR %></strong> — <%= ORTHO_DOCTOR_TITLE %><br><small>Espace Orthopédie, séparé des dossiers dentaires</small></div>
+</div>
+<nav class="ortho-tabs">
+  <a href="/orthopedie" class="<%= currentPath === '/orthopedie' || currentPath.startsWith('/orthopedie/patients') ? 'active' : '' %>">Patients</a>
+  <a href="/orthopedie/consultations" class="<%= currentPath.startsWith('/orthopedie/consultations') ? 'active' : '' %>">Consultations</a>
+  <a href="/orthopedie/agenda" class="<%= currentPath.startsWith('/orthopedie/agenda') ? 'active' : '' %>">Agenda</a>
+  <a href="/orthopedie/ordonnances" class="<%= currentPath.startsWith('/orthopedie/ordonnances') ? 'active' : '' %>">Ordonnances</a>
+  <a href="/orthopedie/factures" class="<%= currentPath.startsWith('/orthopedie/factures') || currentPath.startsWith('/orthopedie/paiements') ? 'active' : '' %>">Facturation</a>
+</nav>

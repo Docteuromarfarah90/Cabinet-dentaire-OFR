@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<section class="card">
+  <div class="card-head">
+    <div><h2>Ordonnance du <%= formatDay(prescription.prescribed_at) %></h2><p><a href="/orthopedie/patients/<%= prescription.patient_id %>"><%= orthoName(prescription) %></a></p></div>
+    <div class="actions">
+      <a class="btn btn-primary" href="/orthopedie/ordonnances/<%= prescription.id %>/imprimer" target="_blank">Imprimer</a>
+      <a class="btn" href="/orthopedie/ordonnances/<%= prescription.id %>/modifier">Modifier</a>
+    </div>
+  </div>
+  <ol>
+    <% prescription.items.forEach(function(it) { %>
+      <li><strong><%= it.medication %></strong><% if (it.dosage) { %> — <%= it.dosage %><% } %><% if (it.duration) { %> — <%= it.duration %><% } %><% if (it.instructions) { %><br><%= it.instructions %><% } %></li>
+    <% }) %>
+  </ol>
+  <% if (!prescription.items.length) { %><p class="muted">Aucun médicament.</p><% } %>
+  <% if (prescription.notes) { %><p><%= prescription.notes %></p><% } %>
+  <form method="post" action="/orthopedie/ordonnances/<%= prescription.id %>/supprimer" onsubmit="return confirm('Supprimer cette ordonnance ?')">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn-danger" type="submit">Supprimer</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

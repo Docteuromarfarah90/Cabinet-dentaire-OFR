@@ -1,0 +1,28 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<form class="card" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2>Ordonnance — <%= orthoName(patient) %></h2>
+  <p class="muted"><%= ORTHO_DOCTOR %> — <%= ORTHO_DOCTOR_TITLE %></p>
+  <label>Date <input type="date" name="prescribed_at" value="<%= prescription.prescribed_at || orthoToday %>"></label>
+  <div class="table-wrap"><table id="orthoItems">
+    <thead><tr><th>Médicament</th><th>Posologie</th><th>Durée</th><th>Instructions</th></tr></thead>
+    <tbody>
+    <% prescription.items.forEach(function(it) { %>
+      <tr>
+        <td><input name="medication" value="<%= it.medication || '' %>"></td>
+        <td><input name="dosage" value="<%= it.dosage || '' %>"></td>
+        <td><input name="duration" value="<%= it.duration || '' %>"></td>
+        <td><input name="instructions" value="<%= it.instructions || '' %>"></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <p><button class="btn" type="button" onclick="var t=document.querySelector('#orthoItems tbody');var r=t.rows[0].cloneNode(true);r.querySelectorAll('input').forEach(function(i){i.value='';});t.appendChild(r);">Ajouter une ligne</button></p>
+  <label>Notes <textarea name="notes" rows="2"><%= prescription.notes || '' %></textarea></label>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="/orthopedie/patients/<%= patient.id %>">Annuler</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

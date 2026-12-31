@@ -321,7 +321,13 @@ async function migrate(database = getDb()) {
   await ensureRadiographStorage(database);
   await ensureSiteColumns(database);
   await ensureReceiptLedger(database);
+  await ensureOrthopedie(database);
   return database;
+}
+
+async function ensureOrthopedie(database) {
+  const sql = fs.readFileSync(path.join(__dirname, 'orthopedie.sql'), 'utf8');
+  await database.exec(sql);
 }
 
 module.exports = {
@@ -332,6 +338,7 @@ module.exports = {
   migrate,
   ensureSiteColumns,
   ensureReceiptLedger,
+  ensureOrthopedie,
   get currentPath() {
     return currentPath;
   },

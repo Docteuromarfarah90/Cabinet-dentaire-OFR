@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<form class="card form-grid" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="full">Patient — <%= ORTHO_DOCTOR %></h2>
+  <label>Prénom <input name="first_name" required value="<%= patient.first_name || '' %>"></label>
+  <label>Nom <input name="last_name" required value="<%= patient.last_name || '' %>"></label>
+  <label>Date de naissance <input type="date" name="birth_date" value="<%= patient.birth_date || '' %>"></label>
+  <label>Sexe
+    <select name="sex">
+      <option value="">—</option>
+      <option value="M" <%= patient.sex === 'M' ? 'selected' : '' %>>Homme</option>
+      <option value="F" <%= patient.sex === 'F' ? 'selected' : '' %>>Femme</option>
+    </select>
+  </label>
+  <label>Téléphone (+253) <input name="phone_number" inputmode="tel" placeholder="77 00 00 00" value="<%= patient.phone_number || '' %>"></label>
+  <label>Profession <input name="profession" value="<%= patient.profession || '' %>"></label>
+  <label class="full">Adresse <input name="address" value="<%= patient.address || '' %>"></label>
+  <label class="full">Antécédents orthopédiques <textarea name="history" rows="3"><%= patient.history || '' %></textarea></label>
+  <label class="full">Diagnostic <textarea name="diagnosis" rows="3"><%= patient.diagnosis || '' %></textarea></label>
+  <label class="full">Notes <textarea name="notes" rows="3"><%= patient.notes || '' %></textarea></label>
+  <div class="full actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="<%= patient.id ? '/orthopedie/patients/' + patient.id : '/orthopedie' %>">Annuler</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

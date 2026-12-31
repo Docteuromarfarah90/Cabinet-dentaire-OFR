@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<form class="card form-grid" method="post" action="<%= action %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <h2 class="full">Facture — <%= orthoName(patient) %></h2>
+  <label>Date <input type="date" name="invoice_date" value="<%= invoice.invoice_date || orthoToday %>"></label>
+  <label>Montant (DJF) <input type="number" name="amount_djf" min="0" step="1" required value="<%= invoice.amount_djf %>"></label>
+  <label class="full">Objet <input name="description" placeholder="Consultation, chirurgie, contrôle…" value="<%= invoice.description || '' %>"></label>
+  <% if (typeof editing === 'undefined' || !editing) { %>
+  <label>Montant déjà payé (DJF) <input type="number" name="paid_djf" min="0" step="1" value=""></label>
+  <label>Mode de paiement
+    <select name="method"><% Object.keys(ORTHO_METHODS).forEach(function(k) { %><option value="<%= k %>"><%= ORTHO_METHODS[k] %></option><% }) %></select>
+  </label>
+  <% } %>
+  <label class="full">Notes <textarea name="notes" rows="2"><%= invoice.notes || '' %></textarea></label>
+  <div class="full actions">
+    <button class="btn btn-primary" type="submit">Enregistrer</button>
+    <a class="btn" href="<%= invoice.id ? '/orthopedie/factures/' + invoice.id : '/orthopedie/patients/' + patient.id %>">Annuler</a>
+  </div>
+</form>
+<%- include('../partials/footer') %>

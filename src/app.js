@@ -120,6 +120,7 @@ async function createApp() {
   app.use(require('./routes/prescriptions'));
   app.use(require('./routes/receiptLedger'));
   app.use(require('./routes/invoices'));
+  app.use(require('./routes/orthopedie'));
   app.use(require('./routes/stats'));
   app.use(require('./routes/settings'));
   app.use(require('./routes/api'));

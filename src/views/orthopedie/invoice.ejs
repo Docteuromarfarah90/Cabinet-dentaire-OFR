@@ -1,0 +1,44 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<section class="card">
+  <div class="card-head">
+    <div><h2>Facture <%= invoice.number %></h2><p><a href="/orthopedie/patients/<%= invoice.patient_id %>"><%= orthoName(invoice) %></a> · <%= formatDay(invoice.invoice_date) %></p></div>
+    <div class="actions">
+      <a class="btn btn-primary" href="/orthopedie/factures/<%= invoice.id %>/imprimer" target="_blank">Imprimer</a>
+      <a class="btn" href="/orthopedie/factures/<%= invoice.id %>/modifier">Modifier</a>
+    </div>
+  </div>
+  <p><strong>Objet :</strong> <%= invoice.description || '—' %></p>
+  <p>Montant : <strong><%= djf(invoice.amount_djf) %></strong> · Payé : <strong><%= djf(invoice.paid) %></strong> · Reste à payer : <strong><%= djf(invoice.remaining) %></strong></p>
+  <% if (invoice.notes) { %><p><%= invoice.notes %></p><% } %>
+</section>
+<section class="card">
+  <h2>Paiements</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Montant</th><th>Mode</th><th>Notes</th><th></th></tr></thead>
+    <tbody>
+    <% invoice.payments.forEach(function(p) { %>
+      <tr><td><%= formatDay(p.paid_at) %></td><td><%= djf(p.amount_djf) %></td><td><%= ORTHO_METHODS[p.method] || p.method %></td><td><%= p.notes || '' %></td>
+      <td><form method="post" action="/orthopedie/paiements/<%= p.id %>/supprimer" class="inline-form" onsubmit="return confirm('Supprimer ce paiement ?')"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-small btn-danger" type="submit">Supprimer</button></form></td></tr>
+    <% }) %>
+    <% if (!invoice.payments.length) { %><tr><td colspan="5" class="muted">Aucun paiement.</td></tr><% } %>
+    </tbody>
+  </table></div>
+  <form method="post" action="/orthopedie/factures/<%= invoice.id %>/paiements" class="form-grid">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label>Date <input type="date" name="paid_at" value="<%= orthoToday %>"></label>
+    <label>Montant payé (DJF) <input type="number" name="amount_djf" min="1" step="1" required></label>
+    <label>Mode
+      <select name="method"><% Object.keys(ORTHO_METHODS).forEach(function(k) { %><option value="<%= k %>"><%= ORTHO_METHODS[k] %></option><% }) %></select>
+    </label>
+    <label>Notes <input name="notes"></label>
+    <div class="full actions"><button class="btn btn-primary" type="submit">Enregistrer le paiement</button></div>
+  </form>
+</section>
+<section class="card">
+  <form method="post" action="/orthopedie/factures/<%= invoice.id %>/supprimer" onsubmit="return confirm('Supprimer cette facture ?')">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn-danger" type="submit">Supprimer la facture</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

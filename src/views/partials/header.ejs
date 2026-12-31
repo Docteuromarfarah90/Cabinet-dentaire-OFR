@@ -23,6 +23,7 @@
       <nav>
         <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Tableau de bord</a>
         <a href="/patients" class="<%= currentPath.startsWith('/patients') ? 'active' : '' %>">Patients</a>
+        <a href="/orthopedie" class="nav-orthopedie <%= currentPath.startsWith('/orthopedie') ? 'active' : '' %>">Orthopédie</a>
         <a href="/agenda" class="<%= currentPath.startsWith('/agenda') || currentPath.startsWith('/rappels') ? 'active' : '' %>">Agenda</a>
         <a href="/soins" class="<%= currentPath.startsWith('/soins') || currentPath.startsWith('/diagnostics') ? 'active' : '' %>">Soins CIM-10 / CCAM</a>
         <a href="/traitements" class="<%= currentPath.startsWith('/traitements') || currentPath.startsWith('/seances') ? 'active' : '' %>">Plans de traitement</a>

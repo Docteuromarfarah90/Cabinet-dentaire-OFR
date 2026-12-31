@@ -1,0 +1,26 @@
+<%- include('../partials/header') %>
+<%- include('nav') %>
+<section class="stats-grid">
+  <div class="card stat"><span class="muted">Total facturé</span><strong><%= djf(billed) %></strong></div>
+  <div class="card stat"><span class="muted">Total payé</span><strong><%= djf(paid) %></strong></div>
+  <div class="card stat"><span class="muted">Reste à payer</span><strong><%= djf(billed - paid) %></strong></div>
+</section>
+<section class="card">
+  <div class="card-head"><h2>Facturation d’orthopédie</h2></div>
+  <% if (patients.length) { %>
+  <form method="get" class="search-inline" onsubmit="if (this.patient.value) { location.href = '/orthopedie/patients/' + this.patient.value + '/factures/nouveau'; } return false;">
+    <select name="patient"><option value="">— Patient —</option><% patients.forEach(function(p) { %><option value="<%= p.id %>"><%= orthoName(p) %></option><% }) %></select>
+    <button class="btn btn-primary" type="submit">Nouvelle facture</button>
+  </form>
+  <% } %>
+  <div class="table-wrap"><table>
+    <thead><tr><th>N°</th><th>Date</th><th>Patient</th><th>Objet</th><th>Montant</th><th>Payé</th><th>Reste à payer</th></tr></thead>
+    <tbody>
+    <% invoices.forEach(function(i) { %>
+      <tr><td><a href="/orthopedie/factures/<%= i.id %>"><%= i.number %></a></td><td><%= formatDay(i.invoice_date) %></td><td><a href="/orthopedie/patients/<%= i.patient_id %>"><%= orthoName(i) %></a></td><td><%= i.description || '' %></td><td><%= djf(i.amount_djf) %></td><td><%= djf(i.paid) %></td><td><strong><%= djf(i.amount_djf - i.paid) %></strong></td></tr>
+    <% }) %>
+    <% if (!invoices.length) { %><tr><td colspan="7" class="muted">Aucune facture.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('../partials/footer') %>
